@@ -6621,19 +6621,7 @@
     });
   };
 
-  // Add quick download button & quiz button to bottom bar
-  const bottomBar = document.getElementById('bottomLeftEmailBar');
-  if (bottomBar) {
-    bottomBar.style.display = 'flex';
-    bottomBar.style.gap = '6px';
-    bottomBar.style.flexWrap = 'wrap';
-    const dlBtn = document.createElement('button');
-    dlBtn.type = 'button';
-    dlBtn.textContent = '⬇️ Скачать HTML';
-    dlBtn.style.cssText = 'border:1px solid var(--border);background:#F9FAFB;color:var(--text-secondary);border-radius:8px;padding:4px 8px;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;';
-    dlBtn.onclick = window.downloadLinksyHtml;
-    bottomBar.appendChild(dlBtn);
-  }
+  // Download HTML button removed.
 
   const prevOpenProfile = window.openProfileView;
   window.openProfileView = function() {
