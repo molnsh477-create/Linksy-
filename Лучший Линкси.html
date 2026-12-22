@@ -6715,5 +6715,123 @@
 })();
 </script>
 
+
+<!-- LINKSY COMFORT + CHAT CONTROL -->
+<style>
+#linksyQuickSettings{position:fixed;right:16px;bottom:16px;z-index:10020;width:54px;height:54px;border:0;border-radius:18px;background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white;font-size:23px;box-shadow:0 8px 24px #5142b533;cursor:pointer}
+#linksySettingsPanel{position:fixed;right:16px;bottom:80px;z-index:10021;width:min(360px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;background:var(--surface,#fff);color:var(--text,#1a1a2e);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 16px 48px #17132d33;padding:16px;display:none}
+#linksySettingsPanel.open{display:block}
+.lk-tabs{display:flex;gap:6px;margin:12px 0}.lk-tabs button,.lk-action{border:1px solid var(--border,#ddd);background:var(--bg,#f8f9fe);color:inherit;border-radius:11px;padding:9px 11px;font:600 12px Inter,sans-serif;cursor:pointer}.lk-tabs button.active{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
+.lk-pane{display:none}.lk-pane.active{display:block}.lk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border,#ddd);font-size:13px}.lk-note{font-size:12px;line-height:1.45;color:var(--text-secondary,#6b7280);margin:8px 0}
+#linksyChatTools{position:fixed;inset:0;z-index:10030;background:#11182766;display:none;align-items:center;justify-content:center;padding:14px}
+#linksyChatTools.open{display:flex}#linksyChatTools .lk-card{width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#222);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
+.lk-danger{background:#fff0f0!important;color:#c0392b!important;border-color:#ffd0d0!important}
+@media(max-width:600px){#linksyQuickSettings{right:12px;bottom:12px;width:50px;height:50px}#linksySettingsPanel{right:12px;bottom:72px}}
+</style>
+<button id="linksyQuickSettings" type="button" aria-label="Настройки Linksy" title="Настройки Linksy">⚙</button>
+<section id="linksySettingsPanel" aria-label="Настройки Linksy">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Настройки Linksy</b><button id="lkCloseSettings" class="lk-action">✕</button></div>
+  <div class="lk-tabs"><button class="active" data-pane="music">🎵 Музыка</button><button data-pane="ai">🤖 ИИ бот</button><button data-pane="app">✨ Удобство</button></div>
+  <div class="lk-pane active" id="lkPaneMusic">
+    <div class="lk-row"><span>Расслабляющая музыка</span><button id="lkAmbient" class="lk-action">▶ Включить</button></div>
+    <p class="lk-note">Встроенная спокойная мелодия создаётся самим приложением. Нажмите, чтобы включить или выключить.</p>
+    <div class="lk-row"><span>Своя музыка</span><label class="lk-action" for="lkMusicFile">Выбрать файл</label></div>
+    <input id="lkMusicFile" type="file" accept="audio/*" style="display:none">
+    <audio id="lkCustomAudio" controls style="width:100%;margin-top:10px;display:none"></audio>
+    <button id="lkStopMusic" class="lk-action" style="width:100%;margin-top:8px">⏹ Остановить музыку</button>
+  </div>
+  <div class="lk-pane" id="lkPaneAi">
+    <div class="lk-row"><span>Помощник Linksy AI</span><input id="lkAiToggle" type="checkbox" checked></div>
+    <p class="lk-note" id="lkAiStatus">Локальный помощник доступен. Для настоящей нейросети потребуется безопасный сервер и API — ключ нельзя хранить в HTML.</p>
+  </div>
+  <div class="lk-pane" id="lkPaneApp">
+    <div class="lk-row"><span>Уменьшить анимации</span><input id="lkReduceMotion" type="checkbox"></div>
+    <div class="lk-row"><span>Показывать подтверждение удаления</span><input id="lkConfirmDelete" type="checkbox" checked></div>
+    <p class="lk-note">Настройки сохраняются на этом устройстве.</p>
+  </div>
+</section>
+<div id="linksyChatTools">
+  <div class="lk-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b id="lkChatTitle" style="font-size:17px">Настройки чата</b><button id="lkChatClose" class="lk-action">✕</button></div>
+    <p class="lk-note">Статистика и управление выбранным чатом.</p>
+    <div id="lkChatStats"></div>
+    <div class="lk-row"><span>Закрепить чат сверху</span><input id="lkChatPin" type="checkbox"></div>
+    <div class="lk-row"><span>Заблокировать</span><input id="lkChatBlock" type="checkbox"></div>
+    <div class="lk-row"><span>Добавить в чёрный список</span><input id="lkChatBlacklist" type="checkbox"></div>
+    <div class="lk-row"><span>Отключить уведомления</span><input id="lkChatMute" type="checkbox"></div>
+    <button id="lkChatSave" class="lk-action" style="width:100%;margin-top:14px;background:#6C5CE7;color:white">Сохранить</button>
+  </div>
+</div>
+<script>
+(() => {
+ const $=id=>document.getElementById(id);
+ const panel=$('linksySettingsPanel'), chatLayer=$('linksyChatTools');
+ const prefsKey='linksy_quick_settings_v1', blockedKey='linksy_blacklist_v1';
+ let prefs={ai:true,reduceMotion:false,confirmDelete:true};
+ try{prefs={...prefs,...JSON.parse(localStorage.getItem(prefsKey)||'{}')}}catch(e){}
+ const persist=()=>{try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch(e){}};
+ $('linksyQuickSettings').onclick=()=>panel.classList.toggle('open');
+ $('lkCloseSettings').onclick=()=>panel.classList.remove('open');
+ document.querySelectorAll('.lk-tabs button').forEach(b=>b.onclick=()=>{
+   document.querySelectorAll('.lk-tabs button').forEach(x=>x.classList.toggle('active',x===b));
+   document.querySelectorAll('.lk-pane').forEach(x=>x.classList.toggle('active',x.id==='lkPane'+b.dataset.pane[0].toUpperCase()+b.dataset.pane.slice(1)));
+ });
+ $('lkAiToggle').checked=prefs.ai;$('lkReduceMotion').checked=prefs.reduceMotion;$('lkConfirmDelete').checked=prefs.confirmDelete;
+ $('lkAiToggle').onchange=e=>{prefs.ai=e.target.checked;persist()};
+ $('lkReduceMotion').onchange=e=>{prefs.reduceMotion=e.target.checked;document.documentElement.style.setProperty('--lk-motion',prefs.reduceMotion?'0':'1');persist()};
+ $('lkConfirmDelete').onchange=e=>{prefs.confirmDelete=e.target.checked;persist()};
+ let audioCtx=null,oscillators=[],ambientOn=false;
+ function stopAmbient(){oscillators.forEach(o=>{try{o.stop()}catch(e){}});oscillators=[];if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}ambientOn=false;$('lkAmbient').textContent='▶ Включить'}
+ function startAmbient(){
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC){alert('Ваш браузер не поддерживает аудио.');return}
+   audioCtx=new AC();const master=audioCtx.createGain();master.gain.value=.045;master.connect(audioCtx.destination);
+   [174.61,220,261.63].forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=hz;g.gain.value=[.45,.25,.16][i];o.connect(g);g.connect(master);o.start();oscillators.push(o)});
+   ambientOn=true;$('lkAmbient').textContent='⏸ Выключить';
+ }
+ $('lkAmbient').onclick=()=>ambientOn?stopAmbient():startAmbient();
+ let customUrl=null;
+ $('lkMusicFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(customUrl)URL.revokeObjectURL(customUrl);customUrl=URL.createObjectURL(f);const a=$('lkCustomAudio');a.src=customUrl;a.style.display='block';a.play().catch(()=>{});stopAmbient()};
+ $('lkStopMusic').onclick=()=>{stopAmbient();$('lkCustomAudio').pause();$('lkCustomAudio').currentTime=0};
+ let activeChatId=null;
+ function getChats(){return Array.isArray(window.chats)?window.chats:[]}
+ function openChatTools(id){
+   const chat=getChats().find(c=>String(c.id)===String(id));if(!chat){alert('Не удалось найти чат.');return}
+   activeChatId=id;$('lkChatTitle').textContent='⚙️ '+(chat.name||'Чат');
+   const msgs=Array.isArray(chat.messages)?chat.messages:[];
+   const words=msgs.reduce((n,m)=>n+String(m.text||'').trim().split(/\s+/).filter(Boolean).length,0);
+   const media=msgs.filter(m=>m.media).length;
+   const dates=msgs.map(m=>m.timestamp||m.createdAt||m.date).filter(Boolean);
+   $('lkChatStats').innerHTML='<div class="lk-row"><span>Всего сообщений</span><b>'+msgs.length+'</b></div><div class="lk-row"><span>Текстовых слов</span><b>'+words+'</b></div><div class="lk-row"><span>Медиафайлов</span><b>'+media+'</b></div><div class="lk-row"><span>Тип чата</span><b>'+(chat.type|| (chat.isGroup?'Группа':chat.isChannel?'Канал':'Личный'))+'</b></div><div class="lk-row"><span>Создан / первое сообщение</span><b>'+(dates.length?new Date(Math.min(...dates.map(x=>typeof x==='number'?x:Date.parse(x)))).toLocaleDateString():'Нет данных')+'</b></div>';
+   $('lkChatPin').checked=!!chat.pinnedTop;$('lkChatBlock').checked=!!chat.blocked;
+   let blacklist=[];try{blacklist=JSON.parse(localStorage.getItem(blockedKey)||'[]')}catch(e){}
+   $('lkChatBlacklist').checked=blacklist.includes(String(id));$('lkChatMute').checked=!!chat.muted;
+   chatLayer.classList.add('open');
+ }
+ $('lkChatClose').onclick=()=>chatLayer.classList.remove('open');
+ chatLayer.addEventListener('click',e=>{if(e.target===chatLayer)chatLayer.classList.remove('open')});
+ $('lkChatSave').onclick=()=>{
+   const chat=getChats().find(c=>String(c.id)===String(activeChatId));if(!chat)return;
+   chat.pinnedTop=$('lkChatPin').checked;chat.blocked=$('lkChatBlock').checked;chat.muted=$('lkChatMute').checked;
+   let list=[];try{list=JSON.parse(localStorage.getItem(blockedKey)||'[]')}catch(e){}
+   list=list.filter(x=>x!==String(activeChatId));if($('lkChatBlacklist').checked)list.push(String(activeChatId));
+   try{localStorage.setItem(blockedKey,JSON.stringify(list))}catch(e){}
+   try{window.saveState?.();window.renderChatList?.();if(typeof window.showToast==='function')window.showToast('Настройки чата сохранены')}catch(e){}
+   chatLayer.classList.remove('open');
+ };
+ // Extend the existing three-dot menu without replacing its native actions.
+ const originalMenu=window.openChatContextMenu;
+ if(typeof originalMenu==='function')window.openChatContextMenu=function(e,id){
+   originalMenu.call(this,e,id);
+   const menu=$('chatContextMenu');if(!menu||menu.querySelector('[data-lk-chat-tools]'))return;
+   const b=document.createElement('button');b.type='button';b.className='context-item';b.dataset.lkChatTools='1';
+   b.innerHTML='<span>📊</span><span>Статистика и управление</span>';
+   b.onclick=ev=>{ev.stopPropagation();window.closeContextMenu?.();openChatTools(id)};
+   menu.appendChild(b);
+ };
+ // Expose the panel for chat list buttons and assistive controls.
+ window.openLinksyChatTools=openChatTools;
+})();
+</script>
+
 </body>
 </html>
