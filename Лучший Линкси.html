@@ -6621,6 +6621,21 @@
     });
   };
 
+  // Expose the app state to the Firebase bridge below. The app itself keeps
+  // these variables private inside this IIFE; explicit accessors keep cloud
+  // sync connected to the real in-memory state instead of undefined window fields.
+  Object.defineProperties(window, {
+    chats: { configurable: true, get: () => chats, set: value => { if (Array.isArray(value)) chats = value; } },
+    topics: { configurable: true, get: () => topics, set: value => { if (Array.isArray(value)) topics = value; } },
+    statusPosts: { configurable: true, get: () => statusPosts, set: value => { if (Array.isArray(value)) statusPosts = value; } },
+    profile: { configurable: true, get: () => profile, set: value => { profile = value; } },
+    currentChatId: { configurable: true, get: () => currentChatId, set: value => { currentChatId = value; } }
+  });
+  window.saveState = saveState;
+  window.renderChatList = renderChatList;
+  window.renderMessages = renderMessages;
+  window.applyProfileVisuals = applyProfileVisuals;
+
   // Download HTML button removed.
 
   const prevOpenProfile = window.openProfileView;
