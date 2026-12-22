@@ -6643,5 +6643,89 @@
 })();
 </script>
 
+
+<!-- LINKSY CLOUD SYNC (Firebase). Add your project's web config below. -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(() => {
+  const FIREBASE_CONFIG = {
+    apiKey: "PASTE_API_KEY",
+    authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
+    projectId: "PASTE_PROJECT_ID",
+    appId: "PASTE_APP_ID"
+  };
+  const ready = FIREBASE_CONFIG.apiKey !== "PASTE_API_KEY" &&
+                FIREBASE_CONFIG.projectId !== "PASTE_PROJECT_ID";
+  const panel = document.createElement('div');
+  panel.id = 'linksyCloudPanel';
+  panel.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9998;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:14px;padding:10px 12px;box-shadow:0 5px 24px #0002;font:12px Inter,sans-serif;max-width:250px';
+  panel.innerHTML = '<b>☁️ Linksy Online</b><div id="linksyCloudStatus" style="margin:5px 0 8px">Проверка подключения…</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="linksyCloudLogin">Войти</button><button id="linksyCloudRegister">Регистрация</button><button id="linksyCloudLogout">Выйти</button></div>';
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.appendChild(panel);
+    panel.querySelectorAll('button').forEach(b => b.style.cssText='border:0;border-radius:8px;padding:7px 9px;background:#6C5CE7;color:white;font:600 11px Inter;cursor:pointer');
+    const status = document.getElementById('linksyCloudStatus');
+    if (!ready) { status.textContent = 'Нужен Firebase config — пока работает локально.'; return; }
+    if (!window.firebase) { status.textContent = 'Не удалось загрузить Firebase.'; return; }
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      const auth = firebase.auth(), db = firebase.firestore();
+      let cloudTimer = null, applyingCloud = false, firstSnapshot = true;
+      window.linksyCloud = { auth, db, get enabled(){return true;} };
+      const getState = () => ({ profile: window.profile, chats: window.chats, topics: window.topics, statusPosts: window.statusPosts, savedAt: Date.now() });
+      const applyState = data => {
+        if (!data) return;
+        applyingCloud = true;
+        if (data.profile) window.profile = data.profile;
+        if (Array.isArray(data.chats)) window.chats = data.chats;
+        if (Array.isArray(data.topics)) window.topics = data.topics;
+        if (Array.isArray(data.statusPosts)) window.statusPosts = data.statusPosts;
+        try { window.saveState?.(); window.renderChatList?.(); if(window.currentChatId){const c=window.chats?.find(x=>x.id===window.currentChatId);if(c)window.renderMessages?.(c);} window.applyProfileVisuals?.(); } catch(e) {}
+        applyingCloud = false;
+      };
+      const syncNow = async () => {
+        if (!auth.currentUser || applyingCloud) return;
+        await db.collection('users').doc(auth.currentUser.uid).collection('sync').doc('state').set(getState());
+      };
+      window.linksyCloudSync = syncNow;
+      const originalSave = window.saveState;
+      if (typeof originalSave === 'function') window.saveState = function(...args) {
+        const out = originalSave.apply(this,args);
+        if (auth.currentUser && !applyingCloud) {
+          clearTimeout(cloudTimer);
+          cloudTimer = setTimeout(() => syncNow().catch(e => status.textContent='Ошибка синхронизации: '+e.message), 700);
+        }
+        return out;
+      };
+      auth.onAuthStateChanged(async user => {
+        if (!user) { status.textContent='Не выполнен вход. Данные только на этом устройстве.'; return; }
+        status.textContent='Подключено: '+user.email;
+        const ref = db.collection('users').doc(user.uid).collection('sync').doc('state');
+        const snap = await ref.get();
+        if (snap.exists) applyState(snap.data());
+        else await syncNow();
+        if (window.profile) { window.profile.email=user.email||window.profile.email; window.profile.onboardingCompleted=true; try{window.saveState?.();}catch(e){} }
+        ref.onSnapshot(s => { if (!firstSnapshot && s.exists && !applyingCloud) applyState(s.data()); firstSnapshot=false; }, e => status.textContent='Синхронизация: '+e.message);
+      });
+      const credentials = async () => {
+        const email = prompt('Почта:'); if(!email) return null;
+        const password = prompt('Пароль (минимум 6 символов):'); if(!password) return null;
+        return {email:email.trim(),password};
+      };
+      document.getElementById('linksyCloudRegister').onclick = async () => {
+        try { const c=await credentials(); if(!c)return; const cred=await auth.createUserWithEmailAndPassword(c.email,c.password); await cred.user.sendEmailVerification(); status.textContent='Письмо подтверждения отправлено на '+c.email; }
+        catch(e){status.textContent='Ошибка: '+e.message;}
+      };
+      document.getElementById('linksyCloudLogin').onclick = async () => {
+        try { const c=await credentials(); if(!c)return; await auth.signInWithEmailAndPassword(c.email,c.password); }
+        catch(e){status.textContent='Ошибка входа: '+e.message;}
+      };
+      document.getElementById('linksyCloudLogout').onclick = () => auth.signOut();
+    } catch(e) { status.textContent='Firebase: '+e.message; }
+  });
+})();
+</script>
+
 </body>
 </html>
