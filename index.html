@@ -7230,5 +7230,110 @@ html.lk-dark .header-actions .icon-btn,html.lk-dark .attach-btn,html.lk-dark .em
 html.lk-dark .add-topic-btn{background:#29283f;color:#dcd8ff}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 </style>
-\n</body>
+\n
+
+<!-- TELEGRAM-INSPIRED CHAT DESIGN -->
+<style id="linksy-telegram-chat">
+:root{
+  --bubble-me:#d9fdd3;
+  --bubble-other:#ffffff;
+  --tg-blue:#527da3;
+}
+.chat-area{background:#dce6e9}
+.chat-header{
+  background:var(--tg-blue);
+  color:#fff;
+  border-bottom:0;
+  box-shadow:0 1px 4px rgba(0,0,0,.12);
+}
+.chat-header .header-info .name{color:#fff;font-weight:650}
+.chat-header .header-info .status{color:rgba(255,255,255,.78)}
+.chat-header .header-info .status.online{color:#c9ffd6}
+.chat-header .avatar{box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.chat-header .icon-btn,.chat-header .back-btn{
+  background:rgba(255,255,255,.15)!important;color:#fff!important;border:0;
+}
+.messages{
+  background-color:#dce6e9;
+  background-image:
+    radial-gradient(circle at 18px 18px,rgba(82,125,163,.07) 1.5px,transparent 2px),
+    radial-gradient(circle at 54px 54px,rgba(82,125,163,.06) 1.5px,transparent 2px);
+  background-size:72px 72px;
+  padding:18px clamp(10px,3vw,28px);
+  gap:5px;
+}
+.message{max-width:min(76%,620px);gap:0}
+.message.me{align-self:flex-end}
+.message.other{align-self:flex-start}
+.message .msg-row{gap:4px}
+.message .bubble{
+  border-radius:17px;
+  padding:8px 12px;
+  font-size:14.5px;
+  line-height:1.42;
+  box-shadow:0 1px 1px rgba(0,0,0,.08);
+}
+.message.me .bubble{
+  background:#d9fdd3;color:#17251d;
+  border-bottom-right-radius:5px;
+}
+.message.other .bubble{
+  background:#fff;color:#20242a;
+  border-bottom-left-radius:5px;
+}
+.message .message-meta{
+  color:#6d7b82;font-size:10.5px;
+  margin:2px 5px 3px;
+}
+.message.me .message-meta{text-align:right}
+.message .msg-act-btn{
+  min-width:28px;width:28px;height:28px;
+  border-radius:50%;font-size:13px;
+  opacity:.78;background:rgba(255,255,255,.9);
+}
+.message .reactions{margin:2px 4px 4px}
+.message .reaction{
+  border-radius:16px;background:#fff;
+  border:1px solid rgba(82,125,163,.14);
+  padding:3px 8px;
+}
+.input-row{
+  background:#f4f5f6;
+  border-top:1px solid #d9dfe2;
+}
+.input-box{
+  background:#fff!important;
+  border:1px solid #e1e5e8!important;
+  border-radius:24px!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.04);
+}
+#messageInput{color:#20242a}
+.send-btn{
+  background:var(--tg-blue)!important;
+  box-shadow:none!important;
+}
+.pinned-bar{background:#eef4f8;border-left:3px solid var(--tg-blue)}
+.inchat-search-bar{background:#f4f5f6}
+@media(max-width:768px){
+  .chat-header{background:var(--tg-blue)}
+  .messages{padding:12px 8px calc(12px + env(safe-area-inset-bottom))}
+  .message{max-width:86%}
+  .message .bubble{padding:8px 11px;font-size:14.5px}
+  .input-row{padding-top:7px}
+}
+html.lk-dark .chat-area{background:#17212b}
+html.lk-dark .messages{
+  background-color:#17212b;
+  background-image:radial-gradient(circle at 18px 18px,rgba(150,180,205,.06) 1.5px,transparent 2px);
+}
+html.lk-dark .message.me .bubble{background:#2b5278;color:#f4f8fc}
+html.lk-dark .message.other .bubble{background:#202c38;color:#edf3f8}
+html.lk-dark .message .message-meta{color:#9baab7}
+html.lk-dark .input-row{background:#17212b;border-color:#263746}
+html.lk-dark .input-box{background:#202c38!important;border-color:#344657!important}
+html.lk-dark #messageInput{color:#f4f8fc}
+html.lk-dark .pinned-bar{background:#20364a}
+</style>
+
+</body>
 </html>
