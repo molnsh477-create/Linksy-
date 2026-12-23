@@ -7423,5 +7423,93 @@ body.dark-theme #activeChat .compose-banner,body.dark-theme #activeChat .channel
 }
 </style>
 
+
+<!-- LINKSY MODAL + FULLSCREEN SETTINGS FIX -->
+<style id="linksy-modal-settings-fix">
+/* Native dialog must disappear when closed, even with custom display styles. */
+dialog#linksyMoreDialog:not([open]){display:none!important}
+dialog#linksyMoreDialog[open].more-mode{
+  position:fixed;inset:0;margin:auto;
+  width:min(560px,calc(100vw - 32px));
+  height:auto;max-height:min(82dvh,760px);
+  padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;
+  gap:8px;overflow-y:auto;overscroll-behavior:contain;
+  border:1px solid #dce3eb;border-radius:24px;
+  background:#f8fafc;color:#202b36;
+  box-shadow:0 24px 90px rgba(0,0,0,.28);
+}
+dialog#linksyMoreDialog[open].more-mode::backdrop{background:rgba(9,18,30,.62);backdrop-filter:blur(5px)}
+dialog#linksyMoreDialog.more-mode > button{flex:0 0 auto;width:100%!important;min-height:48px!important}
+dialog#linksyMoreDialog.more-mode > button:last-child{margin-top:10px!important;text-align:center!important}
+html.lk-dark dialog#linksyMoreDialog[open].more-mode{background:#1b2430;color:#edf4fa;border-color:#394858}
+html.lk-dark dialog#linksyMoreDialog.more-mode > button{background:#263646!important;color:#edf4fa!important;border-color:#3a4b5c!important}
+#linksySettingsPanel{
+  position:fixed!important;inset:0!important;z-index:10021!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-height:none!important;max-width:none!important;
+  left:0!important;right:0!important;top:0!important;bottom:0!important;
+  margin:0!important;border:0!important;border-radius:0!important;
+  padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  background:var(--surface,#fff)!important;color:var(--text,#1a1a2e)!important;
+  box-shadow:none!important;
+}
+#linksySettingsPanel:not(.open){display:none!important}
+#linksySettingsPanel.open{display:flex!important;flex-direction:column!important;gap:12px}
+#linksySettingsPanel > div:first-child{
+  position:sticky;top:calc(-16px - env(safe-area-inset-top));z-index:5;
+  margin:calc(-16px - env(safe-area-inset-top)) -16px 0;
+  padding:calc(16px + env(safe-area-inset-top)) 16px 12px;
+  background:var(--surface,#fff);border-bottom:1px solid var(--border,#ddd);
+}
+#linksySettingsPanel .lk-tabs{
+  position:sticky;top:58px;z-index:4;flex:0 0 auto;
+  background:var(--surface,#fff);padding:10px 0;margin:0;
+}
+#linksySettingsPanel .lk-pane{width:100%;padding-bottom:24px}
+#linksySettingsPanel .lk-row{min-height:54px;font-size:14px}
+#linksySettingsPanel button,#linksySettingsPanel label{touch-action:manipulation}
+#linksyQuickSettings{z-index:10020!important}
+html.lk-dark #linksySettingsPanel{background:#1b1d2a!important;color:#f2f2fa!important}
+html.lk-dark #linksySettingsPanel > div:first-child,
+html.lk-dark #linksySettingsPanel .lk-tabs{background:#1b1d2a}
+@media(max-width:600px){
+  dialog#linksyMoreDialog[open].more-mode{width:calc(100vw - 24px);max-height:84dvh;border-radius:22px;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+  #linksySettingsPanel{padding-left:12px!important;padding-right:12px!important}
+  #linksySettingsPanel > div:first-child{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+}
+</style>
+<script id="linksy-modal-settings-fix-js">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const panel=$('linksySettingsPanel'),launcher=$('linksyQuickSettings'),close=$('lkCloseSettings');
+ if(panel&&launcher){
+   panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+   launcher.onclick=()=>{const open=!panel.classList.contains('open');panel.classList.toggle('open',open);launcher.setAttribute('aria-expanded',String(open));};
+   if(close)close.onclick=e=>{e.preventDefault();e.stopPropagation();panel.classList.remove('open');launcher.setAttribute('aria-expanded','false');};
+   panel.addEventListener('click',e=>{if(e.target===panel){panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')}});
+ }
+ document.querySelectorAll('#linksySettingsPanel .lk-tabs button[data-pane]').forEach(btn=>{
+   btn.onclick=()=>{
+     const target='lkPane'+btn.dataset.pane.charAt(0).toUpperCase()+btn.dataset.pane.slice(1);
+     document.querySelectorAll('#linksySettingsPanel .lk-tabs button').forEach(x=>x.classList.toggle('active',x===btn));
+     document.querySelectorAll('#linksySettingsPanel .lk-pane').forEach(x=>x.classList.toggle('active',x.id===target));
+   };
+ });
+ const dlg=$('linksyMoreDialog');
+ if(dlg){
+   dlg.querySelectorAll('button').forEach(btn=>{
+     if(btn.textContent.trim()==='Закрыть'){btn.type='button';btn.onclick=e=>{e.preventDefault();dlg.close();};}
+   });
+   dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+ }
+ document.addEventListener('keydown',e=>{
+   if(e.key!=='Escape')return;
+   if(panel?.classList.contains('open')){panel.classList.remove('open');launcher?.setAttribute('aria-expanded','false')}
+ });
+})();
+</script>
+
 </body>
 </html>
