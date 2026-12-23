@@ -7894,5 +7894,112 @@ html.lk-dark .input-box{background:#26343d;border-color:#3a4b57}
 }
 html.lk-dark .chat-header{background:linear-gradient(105deg,#202033,#1b3035)}
 </style>
+
+<!-- LINKSY FULLSCREEN CHAT SETTINGS + EXPANDED CHAT INFORMATION -->
+<style id="linksy-fullscreen-chat-panels">
+#infoModal,#settingsModal{
+ position:fixed!important;inset:0!important;z-index:10040!important;
+ display:none;align-items:stretch!important;justify-content:stretch!important;
+ padding:0!important;background:rgba(10,15,30,.58)!important;
+ backdrop-filter:blur(7px);
+}
+#infoModal.open,#settingsModal.open{display:flex!important}
+#infoModal>.modal,#settingsModal>.modal{
+ width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;
+ min-height:100%!important;margin:0!important;border:0!important;border-radius:0!important;
+ padding:calc(18px + env(safe-area-inset-top)) clamp(16px,4vw,42px) calc(20px + env(safe-area-inset-bottom))!important;
+ overflow-y:auto!important;overscroll-behavior:contain;
+ background:linear-gradient(145deg,#fbfaff 0%,#f3f7ff 55%,#edfbf8 100%)!important;
+ color:#20263b!important;box-shadow:none!important;
+}
+#infoModal .info-hero{
+ display:flex;align-items:center;gap:18px;padding:22px;
+ border-radius:24px;background:linear-gradient(120deg,#eeeaff,#e8f9f7);
+ border:1px solid #e0e5f0;margin-bottom:18px;
+}
+#infoModal #infoAvatar{width:82px;height:82px;flex:0 0 82px;font-size:30px;box-shadow:0 8px 22px #6257a52b}
+#infoModal #infoName{font-size:clamp(22px,4vw,30px)!important;font-weight:800}
+#infoModal #infoSubtitle{font-size:14px!important}
+#infoModal .info-rows{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;
+}
+#infoModal .info-row{
+ min-height:62px;padding:14px 16px;border:1px solid #e3e8f0;border-radius:16px;
+ background:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;
+ box-shadow:0 3px 12px rgba(39,57,90,.045);
+}
+#infoModal .info-row span:first-child{font-size:12px;color:#788197;font-weight:700}
+#infoModal .info-row span:last-child{font-size:14px;color:#273149;font-weight:650;overflow-wrap:anywhere}
+#infoModal .info-section-label,#settingsModal .info-section-label{
+ margin:22px 0 10px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7169b8;font-weight:800;
+}
+#infoModal .modal-close{width:100%;min-height:50px;margin-top:16px;border-radius:15px}
+#infoModal .modal-form-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#infoModal .modal-form-actions>*{flex:1;min-height:48px}
+#settingsModal .modal-title{font-size:25px;font-weight:850;margin-bottom:22px}
+#settingsModal .setting-row{
+ padding:15px 16px;border:1px solid #e3e8f0;border-radius:16px;background:#fff;
+ margin:8px 0;min-height:68px;box-shadow:0 3px 12px rgba(39,57,90,.04)
+}
+#settingsModal .setting-title{font-size:14px;font-weight:750;color:#29334a}
+#settingsModal .setting-desc{font-size:12px;color:#788197;margin-top:4px}
+#settingsModal .modal-select{width:100%;min-height:48px;border:1px solid #dfe4ed;border-radius:14px;padding:10px 13px;background:#fff}
+#settingsModal .settings-grid-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+#settingsModal .settings-action-btn{min-height:52px;border-radius:15px;background:#fff;border:1px solid #e1e6ef}
+#settingsModal .modal-form-actions{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));padding:14px 0 calc(5px + env(safe-area-inset-bottom));margin-top:22px;background:linear-gradient(0deg,#f1f8f8 80%,transparent);display:flex;gap:10px}
+#settingsModal .modal-form-actions>*{flex:1;min-height:50px}
+#infoModal .lk-info-extra{grid-column:1/-1}
+html.lk-dark #infoModal>.modal,html.lk-dark #settingsModal>.modal{background:linear-gradient(145deg,#171b2a,#1a2630)!important;color:#f1f4fb!important}
+html.lk-dark #infoModal .info-hero{background:linear-gradient(120deg,#292640,#1d393a);border-color:#3b4556}
+html.lk-dark #infoModal .info-row,html.lk-dark #settingsModal .setting-row,html.lk-dark #settingsModal .modal-select,html.lk-dark #settingsModal .settings-action-btn{background:#222d39;color:#edf3fa;border-color:#3b4857}
+html.lk-dark #infoModal .info-row span:last-child,html.lk-dark #settingsModal .setting-title{color:#edf3fa}
+html.lk-dark #settingsModal .modal-form-actions{background:linear-gradient(0deg,#17232c 80%,transparent)}
+@media(max-width:600px){
+ #infoModal>.modal,#settingsModal>.modal{padding:calc(12px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))!important}
+ #infoModal .info-hero{padding:16px;border-radius:19px}
+ #infoModal #infoAvatar{width:68px;height:68px;flex-basis:68px}
+ #infoModal .info-rows{grid-template-columns:1fr 1fr;gap:8px}
+ #infoModal .info-row{padding:12px;min-height:60px}
+ #infoModal .info-row span:last-child{font-size:13px}
+ #settingsModal .settings-grid-actions{grid-template-columns:1fr}
+}
+</style>
+<script id="linksy-expanded-chat-info">
+(()=>{
+ const original=window.openInfoModal;
+ if(typeof original!=='function')return;
+ window.openInfoModal=function(chatId){
+  original.call(this,chatId);
+  const chat=(window.chats||[]).find(x=>String(x.id)===String(chatId));
+  const box=document.getElementById('infoDetails');
+  if(!chat||!box)return;
+  const msgs=Array.isArray(chat.messages)?chat.messages:[];
+  const words=msgs.reduce((n,m)=>n+((m.text||'').trim().split(/\\s+/).filter(Boolean).length),0);
+  const media=msgs.filter(m=>m.media).length;
+  const photos=msgs.filter(m=>m.media&&m.media.kind!=='video').length;
+  const videos=msgs.filter(m=>m.media&&m.media.kind==='video').length;
+  const last=msgs.length?((msgs[msgs.length-1].time)||'Время не указано'):'Сообщений пока нет';
+  const kind=chat.isSelf?'Личный чат':(chat.isChannel?'Канал':(Array.isArray(chat.members)?'Группа':'Личный чат'));
+  const members=Array.isArray(chat.members)?chat.members.length:0;
+  const safe=v=>String(v??'—').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  box.insertAdjacentHTML('beforeend',`
+   <div class="info-section-label lk-info-extra">Подробная статистика</div>
+   <div class="info-row"><span>Всего сообщений</span><span>${msgs.length}</span></div>
+   <div class="info-row"><span>Количество слов</span><span>${words}</span></div>
+   <div class="info-row"><span>Медиафайлы</span><span>${media}</span></div>
+   <div class="info-row"><span>Фотографии</span><span>${photos}</span></div>
+   <div class="info-row"><span>Видео и кружки</span><span>${videos}</span></div>
+   <div class="info-row"><span>Последняя активность</span><span>${safe(last)}</span></div>
+   <div class="info-section-label lk-info-extra">Параметры чата</div>
+   <div class="info-row"><span>Формат</span><span>${kind}</span></div>
+   <div class="info-row"><span>Уведомления</span><span>${chat.muted?'Без звука':'Включены'}</span></div>
+   <div class="info-row"><span>Положение в списке</span><span>${chat.pinnedTop?'Закреплён сверху':'Обычный'}</span></div>
+   <div class="info-row"><span>Фон переписки</span><span>${safe(chat.bgTheme||'По умолчанию')}</span></div>
+   <div class="info-row"><span>Замедленный режим</span><span>${Number(chat.slowMode||0)?Number(chat.slowMode)+' сек.':'Выключен'}</span></div>
+   <div class="info-row"><span>Участники</span><span>${members|| (chat.isSelf?1:'Не указано')}</span></div>
+  `);
+ };
+})();
+</script>
 </body>
 </html>
