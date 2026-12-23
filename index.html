@@ -7030,5 +7030,97 @@
 }
 </style>
 
+
+<!-- LINKSY COMFORT PASS 2026 -->
+<style id="linksy-comfort-pass">
+:root{--lk-font-scale:1}
+html{scroll-behavior:smooth}
+body,button,input,textarea{font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+button{min-height:38px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 65%,white);outline-offset:2px}
+.chat-item,.topic-card,.status-post-card,.icon-btn,.tab-btn,.send-btn,.attach-btn{transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+.messages{scrollbar-gutter:stable}
+.messages,.chat-list,.topics-panel,.posts-panel,#linksySettingsPanel,.modal{scrollbar-width:thin;scrollbar-color:#b8b5d8 transparent}
+#linksySettingsPanel{overflow-y:auto;overscroll-behavior:contain;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#linksySettingsPanel .lk-tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding:12px 0;scrollbar-width:none}
+#linksySettingsPanel .lk-tabs button{flex:0 0 auto;min-height:40px;padding:9px 12px}
+#linksySettingsPanel .lk-row{min-height:48px}
+#linksySettingsPanel input[type=checkbox],#linksyChatTools input[type=checkbox]{width:21px;height:21px;accent-color:var(--primary);flex:0 0 auto}
+#linksySettingsPanel .lk-action,#linksyChatTools .lk-action{min-height:42px}
+#messageInput{font-size:16px!important}
+@media(max-width:768px){
+  .chat-header{padding-left:8px;padding-right:8px}
+  .header-actions-chat .icon-btn{width:40px;height:40px}
+  .messages{padding-bottom:14px}
+  .message{max-width:min(88%,520px)}
+  .input-row{gap:7px}
+  .input-box{min-height:46px}
+  #messageInput{min-height:38px;max-height:30dvh}
+  .send-btn{box-shadow:0 4px 12px rgba(108,92,231,.22)}
+  .sidebar{box-shadow:0 0 24px rgba(20,20,40,.08)}
+  #linksySettingsPanel{max-height:min(76dvh,680px);border-radius:20px}
+  #linksySettingsPanel .lk-tabs{position:sticky;top:0;background:var(--surface);z-index:2}
+  #linksyChatTools{padding:10px}
+  #linksyChatTools .lk-card{width:100%;border-radius:22px}
+  .modal{max-height:88dvh;overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:380px){
+  .chat-header .avatar{width:38px;height:38px}
+  .header-info .name{font-size:14px}
+  .header-actions-chat .icon-btn{width:36px;height:38px}
+  .chat-item{min-height:66px}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:900px){
+  .sidebar-header{padding-top:5px;min-height:46px}
+  .search-box{padding-top:3px;padding-bottom:5px}
+  .sidebar-tabs{padding-bottom:5px}
+  .chat-header{min-height:48px;padding-top:4px;padding-bottom:4px}
+  #linksySettingsPanel{max-height:82dvh}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+html.lk-dark{
+  color-scheme:dark;
+  --bg:#11121b;--surface:#1b1d2a;--text:#f2f2fa;--text-secondary:#a7a9bb;--border:#303246;
+  --bubble-other:#292c3d;--shadow:0 4px 20px rgba(0,0,0,.25)
+}
+html.lk-dark .search-box input,html.lk-dark .icon-btn,html.lk-dark .tab-btn:not(.active),
+html.lk-dark .chat-item:hover,html.lk-dark .topic-card,html.lk-dark .status-post-card,
+html.lk-dark .topic-back-btn,html.lk-dark .inchat-search-bar input{background:#282a3a;color:var(--text)}
+html.lk-dark .messages{background:var(--bg)}
+html.lk-dark .lk-action{background:#292b3c;color:var(--text);border-color:#41445a}
+html.lk-dark .wa-sheet,html.lk-dark .modal{background:var(--surface);color:var(--text)}
+</style>
+<script id="linksy-comfort-pass-js">
+(()=>{
+ const root=document.documentElement;
+ let p={};try{p=JSON.parse(localStorage.getItem('linksy_quick_settings_v1')||'{}')}catch(e){}
+ const apply=()=>{
+   root.classList.toggle('lk-dark',!!p.darkTheme);
+   root.style.setProperty('--lk-chat-font',(p.chatFont||14)+'px');
+   root.classList.toggle('lk-reduce-motion',!!p.reduceMotion);
+ };
+ apply();
+ document.querySelectorAll('[data-pref="darkTheme"]').forEach(el=>{
+   el.checked=!!p.darkTheme;
+   el.addEventListener('change',()=>{p.darkTheme=el.checked;apply();try{localStorage.setItem('linksy_quick_settings_v1',JSON.stringify(p))}catch(e){}});
+ });
+ document.querySelectorAll('[data-pref="colorBubbles"]').forEach(el=>{el.checked=p.colorBubbles!==false});
+ document.querySelectorAll('[data-pref="colorBubbles"]').forEach(el=>el.addEventListener('change',()=>{p.colorBubbles=el.checked;try{localStorage.setItem('linksy_quick_settings_v1',JSON.stringify(p))}catch(e){}}));
+ const reset=document.querySelector('[data-theme-reset]');
+ reset?.addEventListener('click',()=>{p.darkTheme=false;p.colorBubbles=true;apply();try{localStorage.setItem('linksy_quick_settings_v1',JSON.stringify(p))}catch(e){}});
+ const reduce=document.getElementById('lkReduceMotion');
+ if(reduce){reduce.checked=!!p.reduceMotion;reduce.addEventListener('change',()=>{p.reduceMotion=reduce.checked;apply()})}
+ // Close overlays with Escape; don't interfere with text editing.
+ document.addEventListener('keydown',e=>{
+   if(e.key!=='Escape')return;
+   document.getElementById('linksySettingsPanel')?.classList.remove('open');
+   document.getElementById('linksyChatTools')?.classList.remove('open');
+   document.querySelectorAll('.modal-overlay.open,.wa-sheet-overlay.open').forEach(x=>x.classList.remove('open'));
+ });
+})();
+</script>
+
 </body>
 </html>
