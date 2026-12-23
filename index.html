@@ -7672,5 +7672,55 @@ html.lk-dark #linksySettingsPanel .lk-tabs{background:#1b1d2a}
 }
 </style>
 
+
+<!-- LINKSY UNIQUE 3D BUTTON MODELS -->
+<style id="linksy-unique-button-models">
+button{position:relative}
+button.lk-model-ready{isolation:isolate}
+button.lk-model-ready::after{
+  content:attr(data-lk-model);
+  position:absolute;right:-3px;top:-5px;z-index:3;
+  min-width:19px;height:19px;padding:0 2px;
+  display:grid;place-items:center;
+  border-radius:7px;
+  font-size:13px;line-height:1;
+  background:linear-gradient(145deg,#fff 0%,#e9e7ff 48%,#b9b0ff 100%);
+  border:1px solid rgba(108,92,231,.28);
+  box-shadow:0 2px 0 #9186dc,0 4px 7px rgba(38,28,100,.2),inset 0 1px 2px #fff;
+  transform:rotate(8deg);
+  pointer-events:none;
+}
+button.lk-model-ready:active::after{transform:translateY(1px) rotate(3deg);box-shadow:0 1px 0 #9186dc,0 2px 4px rgba(38,28,100,.18)}
+html.lk-dark button.lk-model-ready::after{
+  background:linear-gradient(145deg,#555071,#302c4d 55%,#211d38);
+  border-color:#8175bd;box-shadow:0 2px 0 #171329,0 4px 7px #0008,inset 0 1px 2px #ffffff44;
+}
+@media(max-width:600px){
+ button.lk-model-ready::after{right:-2px;top:-4px;min-width:16px;height:16px;font-size:11px;border-radius:6px}
+}
+</style>
+<script id="linksy-unique-button-models-js">
+(()=>{
+ const models=['🧊','💎','🪄','🧸','🚀','🎧','🎨','🧩','🪐','🦋','🌙','⚡','🍀','🎈','🛸','🔮','🪷','🐬','🦄','🎮','🧿','🪙','🧁','🪁','🧸','🌈','🦊','🐳','🪄','🧠','🎯','🪻','🧪','🛼','🧵','🪺','🦚','🍄','🪸','🧬','🪇','🪩','🧯','🪴','🛟','🪶','🦕','🦖','🪬','🧺','🪆','🎐','🪄','🧋','🛞','🪝','🧭','🪜','🪵','🧱','🪨','🪸','🪻','🦜','🐙','🦈','🦩','🦔','🐢','🦭','🐝','🦉','🐲','🦑','🪼','🦦','🦥','🦓','🦒','🦣','🦤','🦫','🦨','🦡','🦧','🦍','🐉','🪷','🌟','☄️','🌋','🌊','❄️','🔥','🌪️','🌱','🌵','🌴','🌳'];
+ let next=0;
+ const apply=root=>{
+   const list=[];
+   if(root.matches?.('button'))list.push(root);
+   root.querySelectorAll?.('button').forEach(b=>list.push(b));
+   list.forEach(btn=>{
+     if(btn.dataset.lkModelReady)return;
+     if(btn.disabled && btn.hidden)return;
+     btn.dataset.lkModelReady='1';
+     btn.dataset.lkModel=models[next%models.length];
+     next++;
+     btn.classList.add('lk-model-ready');
+   });
+ };
+ apply(document);
+ new MutationObserver(records=>records.forEach(rec=>rec.addedNodes.forEach(node=>{if(node.nodeType===1)apply(node)})))
+   .observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
