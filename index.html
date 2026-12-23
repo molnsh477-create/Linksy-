@@ -7807,7 +7807,7 @@ html.lk-dark .lk-custom-icon{filter:drop-shadow(0 2px 3px #000b)}
  const emoji=/[\\p{Extended_Pictographic}\\uFE0F\\u200D]+/u;
  const process=b=>{
   if(!b||b.dataset.lkOriginalIconDone)return;
-  if(b.classList.contains('chat-dots-btn') || /^(?:⋮|⋯|…|\\.\\.\\.)$/.test((b.textContent||'').trim())){b.dataset.lkOriginalIconDone='1';return;}
+  if(b.classList.contains('chat-dots-btn') || /^(?:⋮|⋯|…|\.\.\.)$/.test((b.textContent||'').trim())){b.dataset.lkOriginalIconDone='1';return;}
   if(b.querySelector('svg')){b.dataset.lkOriginalIconDone='1';return;}
   const key=choose(b); if(!key)return;
   const nodes=[],walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
@@ -8117,7 +8117,7 @@ html.lk-dark #infoModal>.modal,html.lk-dark #settingsModal>.modal{background:#08
 </style>
 <script id="linksy-original-models-for-all-buttons">
 (()=>{
- const skip=b=>b.classList.contains('chat-dots-btn')||/^(?:⋮|⋯|…|\\.\\.\\.)$/.test((b.textContent||'').trim())||/chat-dots-btn|three.?dots|ellipsis/.test((b.className||'')+' '+(b.getAttribute('aria-label')||''));
+ const skip=b=>b.classList.contains('chat-dots-btn')||/^(?:⋮|⋯|…|\.\.\.)$/.test((b.textContent||'').trim())||/chat-dots-btn|three.?dots|ellipsis/.test((b.className||'')+' '+(b.getAttribute('aria-label')||''));
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
  const shapes=[
   '<path d="M12 2.8 14.4 8l5.6.8-4 3.9.9 5.6-4.9-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" fill="url(#g)"/><circle cx="12" cy="12" r="2" fill="#fff"/>',
