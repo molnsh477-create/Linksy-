@@ -6346,6 +6346,7 @@
   const circle = button('⭕', 'Записать кружок', () => { if (canSend()) videoNote(currentChatId); });
 
   // Hold send for voice; swipe left to switch to a round video note.
+  // Hold to record; swipe left switches to a video note; swipe up locks recording.
   (function enableHoldRecorder() {
     sendBtn.removeAttribute('onclick');
     sendBtn.style.touchAction='none';
@@ -6353,7 +6354,7 @@
     function clean(token) {
       if(token.stream) token.stream.getTracks().forEach(t=>t.stop());
       if(press===token) press=null;
-      sendBtn.classList.remove('recording-voice','recording-circle');
+      sendBtn.classList.remove('recording-voice','recording-circle','recording-locked');
       sendBtn.textContent=document.getElementById('messageInput').value.trim()?'➤':'🎤';
       document.getElementById('linksyRecordHint')?.remove();
     }
@@ -6380,8 +6381,8 @@
         token.recorder.start();
         sendBtn.classList.add(kind==='voice'?'recording-voice':'recording-circle');
         sendBtn.textContent=kind==='voice'?'🎙':'🔴';
-        hint(kind==='voice'?'Голосовое · сдвиньте влево для кружка':'Кружок · отпустите для отправки');
-        if(token.released)finish(token,true);
+        hint(kind==='voice'?'Голосовое · вверх — закрепить запись':'Кружок · вверх — закрепить запись');
+        if(token.released&&!token.locked)finish(token,true);
       } catch(e) {showToast(kind==='voice'?'Нет доступа к микрофону':'Нет доступа к камере');clean(token);}
     }
     function finish(token,send) {
@@ -6393,19 +6394,27 @@
     sendBtn.addEventListener('pointerdown',e=>{
       if(e.button!==undefined&&e.button!==0)return;
       e.preventDefault();
+      if(press?.locked){const locked=press;finish(locked,true);return;}
       if(!currentChatId)return;
-      const token={x:e.clientX,y:e.clientY,chatId:currentChatId,started:false,send:false,released:false};
+      const token={x:e.clientX,y:e.clientY,chatId:currentChatId,started:false,send:false,released:false,locked:false};
       press=token;
       token.timer=setTimeout(()=>start(token,'voice'),320);
       try{sendBtn.setPointerCapture(e.pointerId);}catch(_){}
     });
     sendBtn.addEventListener('pointermove',e=>{
-      const token=press;if(!token)return;
-      if(e.clientX-token.x < -75 && Math.abs(e.clientY-token.y)<110 && token.kind!=='circle'){
+      const token=press;if(!token||token.locked)return;
+      const dx=e.clientX-token.x,dy=e.clientY-token.y;
+      if(dy < -75 && token.started && token.recorder?.state==='recording'){
+        token.locked=true;
+        sendBtn.classList.add('recording-locked');
+        hint('Запись закреплена · нажмите 🔴 чтобы отправить');
+        return;
+      }
+      if(dx < -75 && Math.abs(dy)<110 && token.kind!=='circle'){
         clearTimeout(token.timer);
         if(token.kind==='voice'&&token.recorder?.state==='recording'){
           token.send=false;token.recorder.stop();
-          const next={x:token.x,y:token.y,chatId:token.chatId,started:false,send:false,released:false};
+          const next={x:token.x,y:token.y,chatId:token.chatId,started:false,send:false,released:false,locked:false};
           press=next;start(next,'circle');
         } else if(!token.started) start(token,'circle');
       }
@@ -6413,17 +6422,17 @@
     sendBtn.addEventListener('pointerup',e=>{
       const token=press;if(!token)return;
       e.preventDefault();clearTimeout(token.timer);
+      if(token.locked)return;
       if(!token.started){clean(token);sendMessage();}
       else finish(token,true);
     });
-    sendBtn.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.timer);finish(press,false);}});
+    sendBtn.addEventListener('pointercancel',()=>{if(press&&!press.locked){clearTimeout(press.timer);finish(press,false);}});
     sendBtn.addEventListener('click',e=>{if(e.detail===0&&!press)sendMessage();});
     sendBtn.addEventListener('contextmenu',e=>e.preventDefault());
     const st=document.createElement('style');
-    st.textContent='#sendBtn.recording-voice,#sendBtn.recording-circle{background:#e53965!important;transform:scale(1.08)}#sendBtn.recording-circle{outline:4px solid #e5396555}';
+    st.textContent='#sendBtn.recording-voice,#sendBtn.recording-circle{background:#e53965!important;transform:scale(1.08)}#sendBtn.recording-circle{outline:4px solid #e5396555}#sendBtn.recording-locked{box-shadow:0 0 0 5px #2ecc7166!important}';
     document.head.append(st);
   })();
-
   mic.after(circle);
   const more = sendBtn.parentElement.querySelectorAll('.attach-btn');
   more.forEach(b => { if (b.textContent === '📄' || b.textContent === '🚫') b.hidden = true, b.style.display = 'none'; });
