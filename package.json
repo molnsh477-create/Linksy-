@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build:web": "mkdir -p www && cp index.html www/index.html",
+    "build:web": "mkdir -p www && cp index.html linksy-logo.svg www/",
     "android:prepare": "npm run build:web && cap add android && cap sync android"
   },
   "dependencies": {
