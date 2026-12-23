@@ -6819,7 +6819,7 @@
 #linksyQuickSettings{position:fixed;left:72px;bottom:12px;z-index:10020;width:54px;height:54px;border:0;border-radius:18px;background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white;font-size:23px;box-shadow:0 8px 24px #5142b533;cursor:pointer}
 #linksySettingsPanel{position:fixed;left:72px;bottom:72px;z-index:10021;width:min(360px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;background:var(--surface,#fff);color:var(--text,#1a1a2e);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 16px 48px #17132d33;padding:16px;display:none}
 #linksySettingsPanel.open{display:block}
-.lk-tabs{display:flex;gap:6px;margin:12px 0}.lk-tabs button,.lk-action{border:1px solid var(--border,#ddd);background:var(--bg,#f8f9fe);color:inherit;border-radius:11px;padding:9px 11px;font:600 12px Inter,sans-serif;cursor:pointer}.lk-tabs button.active{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
+.lk-tabs{display:flex;gap:6px;margin:12px 0;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.lk-tabs button{flex:0 0 auto;white-space:nowrap}.lk-row input[type="checkbox"]{width:19px;height:19px;accent-color:#6C5CE7;flex:0 0 auto}.lk-tabs button,.lk-action{border:1px solid var(--border,#ddd);background:var(--bg,#f8f9fe);color:inherit;border-radius:11px;padding:9px 11px;font:600 12px Inter,sans-serif;cursor:pointer}.lk-tabs button.active{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
 .lk-pane{display:none}.lk-pane.active{display:block}.lk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border,#ddd);font-size:13px}.lk-note{font-size:12px;line-height:1.45;color:var(--text-secondary,#6b7280);margin:8px 0}
 #linksyChatTools{position:fixed;inset:0;z-index:10030;background:#11182766;display:none;align-items:center;justify-content:center;padding:14px}
 #linksyChatTools.open{display:flex}#linksyChatTools .lk-card{width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#222);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
@@ -6829,7 +6829,7 @@
 <button id="linksyQuickSettings" type="button" aria-label="Настройки Linksy" title="Настройки Linksy">⚙</button>
 <section id="linksySettingsPanel" aria-label="Настройки Linksy">
   <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">Настройки Linksy</b><button id="lkCloseSettings" class="lk-action">✕</button></div>
-  <div class="lk-tabs"><button class="active" data-pane="music">🎵 Музыка</button><button data-pane="ai">🤖 ИИ бот</button><button data-pane="app">✨ Удобство</button></div>
+  <div class="lk-tabs"><button class="active" data-pane="music">🎵 Музыка</button><button data-pane="ai">🤖 ИИ</button><button data-pane="account">👤 Аккаунт</button><button data-pane="privacy">🔒 Приватность</button><button data-pane="notify">🔔 Уведомления</button><button data-pane="chats">💬 Чаты</button><button data-pane="theme">🎨 Оформление</button><button data-pane="app">✨ Удобство</button></div>
   <div class="lk-pane active" id="lkPaneMusic">
     <div class="lk-row"><span>Расслабляющая музыка</span><button id="lkAmbient" class="lk-action">▶ Включить</button></div>
     <p class="lk-note">Встроенная спокойная мелодия создаётся самим приложением. Нажмите, чтобы включить или выключить.</p>
@@ -6842,9 +6842,45 @@
     <div class="lk-row"><span>Помощник Linksy AI</span><input id="lkAiToggle" type="checkbox" checked></div>
     <p class="lk-note" id="lkAiStatus">Локальный помощник доступен. Для настоящей нейросети потребуется безопасный сервер и API — ключ нельзя хранить в HTML.</p>
   </div>
+  <div class="lk-pane" id="lkPaneAccount">
+    <div class="lk-row"><span>Статус аккаунта</span><b id="lkAccountState">Проверка…</b></div>
+    <button class="lk-action" style="width:100%;margin-top:8px" onclick="document.getElementById('linksyCloudLogin')?.click()">↪ Войти в аккаунт</button>
+    <button class="lk-action" style="width:100%;margin-top:8px" onclick="document.getElementById('linksyCloudRegister')?.click()">＋ Создать аккаунт</button>
+    <button class="lk-action" style="width:100%;margin-top:8px" onclick="document.getElementById('linksyCloudLogout')?.click()">Выйти из аккаунта</button>
+  </div>
+  <div class="lk-pane" id="lkPanePrivacy">
+    <div class="lk-row"><span>Скрывать статус «в сети»</span><input type="checkbox" data-pref="hideOnline"></div>
+    <div class="lk-row"><span>Не показывать прочтение</span><input type="checkbox" data-pref="hideRead"></div>
+    <div class="lk-row"><span>Подтверждать блокировку</span><input type="checkbox" data-pref="confirmBlock"></div>
+    <p class="lk-note">Переключатели сохраняют предпочтения; серверные функции требуют поддержки Firebase.</p>
+  </div>
+  <div class="lk-pane" id="lkPaneNotify">
+    <div class="lk-row"><span>Звуки уведомлений</span><input type="checkbox" data-pref="notifySound" checked></div>
+    <div class="lk-row"><span>Новые сообщения</span><input type="checkbox" data-pref="notifyMessages" checked></div>
+    <div class="lk-row"><span>Уведомления групп</span><input type="checkbox" data-pref="notifyGroups" checked></div>
+    <div class="lk-row"><span>Тихий режим</span><input type="checkbox" data-pref="quietMode"></div>
+    <button class="lk-action" style="width:100%;margin-top:10px" onclick="Notification.requestPermission?.()">Разрешить уведомления браузера</button>
+  </div>
+  <div class="lk-pane" id="lkPaneChats">
+    <div class="lk-row"><span>Предпросмотр сообщений</span><input type="checkbox" data-pref="chatPreview" checked></div>
+    <div class="lk-row"><span>Показывать время сообщений</span><input type="checkbox" data-pref="showMessageTime" checked></div>
+    <div class="lk-row"><span>Автопрокрутка чата</span><input type="checkbox" data-pref="autoScroll" checked></div>
+    <div class="lk-row"><span>Enter отправляет сообщение</span><input type="checkbox" data-pref="enterToSend"></div>
+    <div class="lk-row"><span>Компактный список чатов</span><input type="checkbox" data-pref="compactChats"></div>
+  </div>
+  <div class="lk-pane" id="lkPaneTheme">
+    <div class="lk-row"><span>Тёмная тема</span><input type="checkbox" data-pref="darkTheme"></div>
+    <div class="lk-row"><span>Цветные пузырьки</span><input type="checkbox" data-pref="colorBubbles" checked></div>
+    <button class="lk-action" style="width:100%;margin-top:10px" data-theme-reset>Сбросить оформление</button>
+  </div>
   <div class="lk-pane" id="lkPaneApp">
     <div class="lk-row"><span>Уменьшить анимации</span><input id="lkReduceMotion" type="checkbox"></div>
-    <div class="lk-row"><span>Показывать подтверждение удаления</span><input id="lkConfirmDelete" type="checkbox" checked></div>
+    <div class="lk-row"><span>Подтверждать удаление</span><input id="lkConfirmDelete" type="checkbox" checked></div>
+    <div class="lk-row"><span>Увеличить текст</span><button class="lk-action" data-font="up">A＋</button></div>
+    <div class="lk-row"><span>Уменьшить текст</span><button class="lk-action" data-font="down">A－</button></div>
+    <div class="lk-row"><span>Вибрация при нажатиях</span><input type="checkbox" data-pref="tapVibration"></div>
+    <div class="lk-row"><span>Отключить эффекты</span><input type="checkbox" data-pref="noEffects"></div>
+    <button class="lk-action" style="width:100%;margin-top:10px" data-reset-prefs>↺ Сбросить настройки удобства</button>
     <p class="lk-note">Настройки сохраняются на этом устройстве.</p>
   </div>
 </section>
@@ -6878,6 +6914,13 @@
  $('lkAiToggle').onchange=e=>{prefs.ai=e.target.checked;persist()};
  $('lkReduceMotion').onchange=e=>{prefs.reduceMotion=e.target.checked;document.documentElement.style.setProperty('--lk-motion',prefs.reduceMotion?'0':'1');persist()};
  $('lkConfirmDelete').onchange=e=>{prefs.confirmDelete=e.target.checked;persist()};
+ document.querySelectorAll('[data-pref]').forEach(el=>{const k=el.dataset.pref;el.checked=!!prefs[k];el.onchange=()=>{prefs[k]=el.checked;persist()};});
+ const applyFont=()=>document.documentElement.style.setProperty('--lk-chat-font',(prefs.chatFont||14)+'px');applyFont();
+ document.querySelectorAll('[data-font]').forEach(b=>b.onclick=()=>{prefs.chatFont=Math.max(12,Math.min(20,(prefs.chatFont||14)+(b.dataset.font==='up'?1:-1)));applyFont();persist()});
+ document.querySelector('[data-reset-prefs]')?.addEventListener('click',()=>{prefs={ai:true,reduceMotion:false,confirmDelete:true,chatFont:14};document.querySelectorAll('[data-pref]').forEach(el=>el.checked=false);$('lkAiToggle').checked=true;$('lkReduceMotion').checked=false;$('lkConfirmDelete').checked=true;applyFont();persist()});
+ document.querySelector('[data-theme-reset]')?.addEventListener('click',()=>{prefs.darkTheme=false;const el=document.querySelector('[data-pref="darkTheme"]');if(el)el.checked=false;persist();});
+ const accountLabel=$('lkAccountState');if(accountLabel){const refresh=()=>{try{accountLabel.textContent=window.firebase?.auth?.().currentUser?'Выполнен вход':'Не выполнен вход'}catch(e){accountLabel.textContent='Неизвестно'}};refresh();}
+
  let audioCtx=null,oscillators=[],ambientOn=false;
  function stopAmbient(){oscillators.forEach(o=>{try{o.stop()}catch(e){}});oscillators=[];if(audioCtx){audioCtx.close().catch(()=>{});audioCtx=null}ambientOn=false;$('lkAmbient').textContent='▶ Включить'}
  function startAmbient(){
