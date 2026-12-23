@@ -6667,11 +6667,18 @@
                 FIREBASE_CONFIG.projectId !== "PASTE_PROJECT_ID";
   const panel = document.createElement('div');
   panel.id = 'linksyCloudPanel';
-  panel.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9998;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:14px;padding:10px 12px;box-shadow:0 5px 24px #0002;font:12px Inter,sans-serif;max-width:250px';
-  panel.innerHTML = '<b>☁️ Linksy Online</b><div id="linksyCloudStatus" style="margin:5px 0 8px">Проверка подключения…</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="linksyCloudLogin">Войти</button><button id="linksyCloudRegister">Регистрация</button><button id="linksyCloudLogout">Выйти</button><button id="linksyFindUser">Найти по @нику</button></div>';
+  panel.style.cssText = 'display:none;position:fixed;left:12px;bottom:76px;z-index:10022;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:14px;padding:10px 12px;box-shadow:0 5px 24px #0002;font:12px Inter,sans-serif;width:min(270px,calc(100vw - 24px));max-width:270px';
+  panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b>☁️ Linksy Online</b><button id="linksyCloudClose" aria-label="Закрыть">✕</button></div><div id="linksyCloudStatus" style="margin:7px 0 8px">Проверка подключения…</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="linksyCloudLogin">Войти</button><button id="linksyCloudRegister">Регистрация</button><button id="linksyCloudLogout">Выйти</button><button id="linksyFindUser">Найти по @нику</button></div>';
   document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(panel);
+    const cloudButton=document.createElement('button');
+    cloudButton.id='linksyCloudButton';cloudButton.type='button';cloudButton.textContent='☁';cloudButton.title='Linksy Online';
+    cloudButton.style.cssText='position:fixed;left:12px;bottom:12px;z-index:10023;width:50px;height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white;font-size:22px;box-shadow:0 8px 24px #5142b533;cursor:pointer';
+    document.body.appendChild(cloudButton);
+    cloudButton.onclick=()=>{panel.style.display=panel.style.display==='block'?'none':'block';};
+    document.getElementById('linksyCloudClose').onclick=()=>panel.style.display='none';
     panel.querySelectorAll('button').forEach(b => b.style.cssText='border:0;border-radius:8px;padding:7px 9px;background:#6C5CE7;color:white;font:600 11px Inter;cursor:pointer');
+    document.getElementById('linksyCloudClose').style.cssText='border:0;background:transparent;color:inherit;font-size:16px;cursor:pointer;padding:2px 6px';
     const status = document.getElementById('linksyCloudStatus');
     if (!ready) { status.textContent = 'Нужен Firebase config — пока работает локально.'; return; }
     if (!window.firebase) { status.textContent = 'Не удалось загрузить Firebase.'; return; }
@@ -6817,15 +6824,15 @@
 
 <!-- LINKSY COMFORT + CHAT CONTROL -->
 <style>
-#linksyQuickSettings{position:fixed;right:16px;bottom:16px;z-index:10020;width:54px;height:54px;border:0;border-radius:18px;background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white;font-size:23px;box-shadow:0 8px 24px #5142b533;cursor:pointer}
-#linksySettingsPanel{position:fixed;right:16px;bottom:80px;z-index:10021;width:min(360px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;background:var(--surface,#fff);color:var(--text,#1a1a2e);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 16px 48px #17132d33;padding:16px;display:none}
+#linksyQuickSettings{position:fixed;left:72px;bottom:12px;z-index:10020;width:54px;height:54px;border:0;border-radius:18px;background:linear-gradient(135deg,#6C5CE7,#00CEC9);color:white;font-size:23px;box-shadow:0 8px 24px #5142b533;cursor:pointer}
+#linksySettingsPanel{position:fixed;left:72px;bottom:72px;z-index:10021;width:min(360px,calc(100vw - 24px));max-height:min(72vh,620px);overflow:auto;background:var(--surface,#fff);color:var(--text,#1a1a2e);border:1px solid var(--border,#ddd);border-radius:20px;box-shadow:0 16px 48px #17132d33;padding:16px;display:none}
 #linksySettingsPanel.open{display:block}
 .lk-tabs{display:flex;gap:6px;margin:12px 0}.lk-tabs button,.lk-action{border:1px solid var(--border,#ddd);background:var(--bg,#f8f9fe);color:inherit;border-radius:11px;padding:9px 11px;font:600 12px Inter,sans-serif;cursor:pointer}.lk-tabs button.active{background:#6C5CE7;color:#fff;border-color:#6C5CE7}
 .lk-pane{display:none}.lk-pane.active{display:block}.lk-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border,#ddd);font-size:13px}.lk-note{font-size:12px;line-height:1.45;color:var(--text-secondary,#6b7280);margin:8px 0}
 #linksyChatTools{position:fixed;inset:0;z-index:10030;background:#11182766;display:none;align-items:center;justify-content:center;padding:14px}
 #linksyChatTools.open{display:flex}#linksyChatTools .lk-card{width:min(420px,100%);max-height:85vh;overflow:auto;background:var(--surface,#fff);color:var(--text,#222);border-radius:20px;padding:18px;box-shadow:0 18px 50px #0003}
 .lk-danger{background:#fff0f0!important;color:#c0392b!important;border-color:#ffd0d0!important}
-@media(max-width:600px){#linksyQuickSettings{right:12px;bottom:12px;width:50px;height:50px}#linksySettingsPanel{right:12px;bottom:72px}}
+@media(max-width:600px){#linksyQuickSettings{left:72px;bottom:12px;width:50px;height:50px}#linksySettingsPanel{left:72px;bottom:72px}}
 </style>
 <button id="linksyQuickSettings" type="button" aria-label="Настройки Linksy" title="Настройки Linksy">⚙</button>
 <section id="linksySettingsPanel" aria-label="Настройки Linksy">
@@ -6836,7 +6843,7 @@
     <p class="lk-note">Встроенная спокойная мелодия создаётся самим приложением. Нажмите, чтобы включить или выключить.</p>
     <div class="lk-row"><span>Своя музыка</span><label class="lk-action" for="lkMusicFile">Выбрать файл</label></div>
     <input id="lkMusicFile" type="file" accept="audio/*" style="display:none">
-    <audio id="lkCustomAudio" controls style="width:100%;margin-top:10px;display:none"></audio>
+    <audio id="lkCustomAudio" controls loop style="width:100%;margin-top:10px;display:none"></audio>
     <button id="lkStopMusic" class="lk-action" style="width:100%;margin-top:8px">⏹ Остановить музыку</button>
   </div>
   <div class="lk-pane" id="lkPaneAi">
