@@ -6344,6 +6344,86 @@
 
 
   const circle = button('⭕', 'Записать кружок', () => { if (canSend()) videoNote(currentChatId); });
+
+  // Hold send for voice; swipe left to switch to a round video note.
+  (function enableHoldRecorder() {
+    sendBtn.removeAttribute('onclick');
+    sendBtn.style.touchAction='none';
+    let press=null;
+    function clean(token) {
+      if(token.stream) token.stream.getTracks().forEach(t=>t.stop());
+      if(press===token) press=null;
+      sendBtn.classList.remove('recording-voice','recording-circle');
+      sendBtn.textContent=document.getElementById('messageInput').value.trim()?'➤':'🎤';
+      document.getElementById('linksyRecordHint')?.remove();
+    }
+    function hint(text) {
+      let n=document.getElementById('linksyRecordHint');
+      if(!n){n=document.createElement('div');n.id='linksyRecordHint';n.style.cssText='position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:7px 12px;border-radius:20px;background:#24105f;color:white;font:600 12px Inter,Arial;z-index:30;pointer-events:none';const a=document.getElementById('inputArea');a.style.position='relative';a.append(n);}
+      n.textContent=text;
+    }
+    async function start(token,kind) {
+      if(token.started||press!==token)return;
+      token.started=true;token.kind=kind;
+      try {
+        if(!canSend()){clean(token);return;}
+        const stream=await navigator.mediaDevices.getUserMedia(kind==='voice'?{audio:true}:{video:{facingMode:'user'},audio:true});
+        if(press!==token||token.released){stream.getTracks().forEach(t=>t.stop());if(press===token)clean(token);return;}
+        token.stream=stream;token.parts=[];
+        token.recorder=new MediaRecorder(stream);
+        token.recorder.ondataavailable=e=>{if(e.data?.size)token.parts.push(e.data);};
+        token.recorder.onstop=()=>{
+          const blob=new Blob(token.parts,{type:token.recorder.mimeType||(kind==='voice'?'audio/webm':'video/webm')});
+          if(token.send&&blob.size)post(token.chatId,blob,kind==='voice'?'audio':'video',kind==='voice'?'voice':'circle');
+          clean(token);
+        };
+        token.recorder.start();
+        sendBtn.classList.add(kind==='voice'?'recording-voice':'recording-circle');
+        sendBtn.textContent=kind==='voice'?'🎙':'🔴';
+        hint(kind==='voice'?'Голосовое · сдвиньте влево для кружка':'Кружок · отпустите для отправки');
+        if(token.released)finish(token,true);
+      } catch(e) {showToast(kind==='voice'?'Нет доступа к микрофону':'Нет доступа к камере');clean(token);}
+    }
+    function finish(token,send) {
+      token.send=send;token.released=true;
+      if(!token.started)return;
+      if(token.recorder?.state==='recording')token.recorder.stop();
+      else if(!token.recorder)clean(token);
+    }
+    sendBtn.addEventListener('pointerdown',e=>{
+      if(e.button!==undefined&&e.button!==0)return;
+      e.preventDefault();
+      if(!currentChatId)return;
+      const token={x:e.clientX,y:e.clientY,chatId:currentChatId,started:false,send:false,released:false};
+      press=token;
+      token.timer=setTimeout(()=>start(token,'voice'),320);
+      try{sendBtn.setPointerCapture(e.pointerId);}catch(_){}
+    });
+    sendBtn.addEventListener('pointermove',e=>{
+      const token=press;if(!token)return;
+      if(e.clientX-token.x < -75 && Math.abs(e.clientY-token.y)<110 && token.kind!=='circle'){
+        clearTimeout(token.timer);
+        if(token.kind==='voice'&&token.recorder?.state==='recording'){
+          token.send=false;token.recorder.stop();
+          const next={x:token.x,y:token.y,chatId:token.chatId,started:false,send:false,released:false};
+          press=next;start(next,'circle');
+        } else if(!token.started) start(token,'circle');
+      }
+    });
+    sendBtn.addEventListener('pointerup',e=>{
+      const token=press;if(!token)return;
+      e.preventDefault();clearTimeout(token.timer);
+      if(!token.started){clean(token);sendMessage();}
+      else finish(token,true);
+    });
+    sendBtn.addEventListener('pointercancel',()=>{if(press){clearTimeout(press.timer);finish(press,false);}});
+    sendBtn.addEventListener('click',e=>{if(e.detail===0&&!press)sendMessage();});
+    sendBtn.addEventListener('contextmenu',e=>e.preventDefault());
+    const st=document.createElement('style');
+    st.textContent='#sendBtn.recording-voice,#sendBtn.recording-circle{background:#e53965!important;transform:scale(1.08)}#sendBtn.recording-circle{outline:4px solid #e5396555}';
+    document.head.append(st);
+  })();
+
   mic.after(circle);
   const more = sendBtn.parentElement.querySelectorAll('.attach-btn');
   more.forEach(b => { if (b.textContent === '📄' || b.textContent === '🚫') b.hidden = true, b.style.display = 'none'; });
