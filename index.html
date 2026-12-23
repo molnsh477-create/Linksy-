@@ -2398,6 +2398,7 @@
   <!-- INFO MODAL -->
   <div class="modal-overlay" id="infoModal" onclick="closeInfoModal(event)">
     <div class="modal" onclick="event.stopPropagation()">
+      <div class="lk-panel-top"><div><span class="lk-panel-kicker">LINKSY · CHAT</span><div class="lk-panel-heading">Информация</div></div><button class="lk-panel-close" type="button" onclick="closeInfoModal()" aria-label="Закрыть">×</button></div>
       <div class="info-hero">
         <div class="avatar" id="infoAvatar">A</div>
         <div>
@@ -2440,7 +2441,7 @@
   <!-- SETTINGS MODAL -->
   <div class="modal-overlay" id="settingsModal" onclick="closeSettingsModal(event)">
     <div class="modal" onclick="event.stopPropagation()">
-      <div class="modal-title" id="settingsModalTitle">Настройки</div>
+      <div class="lk-panel-top"><div><span class="lk-panel-kicker">LINKSY · ПЕРСОНАЛИЗАЦИЯ</span><div class="lk-panel-heading" id="settingsModalTitle">Настройки</div></div><button class="lk-panel-close" type="button" onclick="closeSettingsModal()" aria-label="Закрыть">×</button></div>
 
       <div id="channelSettingsSection" style="display:none;">
         <div class="info-section-label">Права и обсуждения канала</div>
@@ -8040,5 +8041,30 @@ html.lk-dark #settingsModal .modal-form-actions{background:linear-gradient(0deg,
  };
 })();
 </script>
+
+<style id="linksy-info-settings-redesign">
+#infoModal>.modal,#settingsModal>.modal{box-sizing:border-box;position:relative}
+.lk-panel-top{position:sticky;top:calc(-18px - env(safe-area-inset-top));z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:calc(-18px - env(safe-area-inset-top)) calc(-1 * clamp(16px,4vw,42px)) 22px;padding:calc(15px + env(safe-area-inset-top)) clamp(16px,4vw,42px) 14px;background:linear-gradient(110deg,#fff 0%,#f0efff 60%,#e9faf7 100%);border-bottom:1px solid #e2e6f0;box-shadow:0 5px 18px #35466b0b}
+.lk-panel-kicker{display:block;font-size:10px;letter-spacing:.15em;font-weight:850;color:#8176ce;margin-bottom:4px}
+.lk-panel-heading{font-size:24px;font-weight:900;letter-spacing:-.035em;color:#252c43}
+.lk-panel-close{width:42px;height:42px;flex:0 0 42px;border:1px solid #e0e4ef;border-radius:14px;background:#fff;color:#5e62a0;font-size:27px;line-height:1;cursor:pointer;box-shadow:0 3px 12px #35466b12}
+.lk-panel-close:active{transform:scale(.93)}
+#infoModal .info-hero{margin-top:0}
+#settingsModal .info-section-label{display:flex;align-items:center;gap:9px;padding:10px 12px;margin:20px 0 9px;border-radius:12px;background:linear-gradient(90deg,#eeecff,#eaf9f7);color:#6258b0;letter-spacing:.045em}
+#settingsModal .setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;transition:border-color .18s,transform .18s}
+#settingsModal .setting-row:focus-within{border-color:#9d94ef}
+#settingsModal .settings-grid-actions .settings-action-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:12px 15px;text-align:left;font-weight:700;color:#4d5270}
+#settingsModal .modal-form-actions{z-index:4}
+html.lk-dark .lk-panel-top{background:linear-gradient(110deg,#202033,#1b3035);border-color:#3b4857}
+html.lk-dark .lk-panel-heading{color:#f1f4fb}
+html.lk-dark .lk-panel-close{background:#26313e;color:#d9d5ff;border-color:#465263}
+html.lk-dark #settingsModal .info-section-label{background:linear-gradient(90deg,#302c4c,#203c3d);color:#c4bcff}
+@media(max-width:600px){
+ .lk-panel-top{top:calc(-12px - env(safe-area-inset-top));margin:calc(-12px - env(safe-area-inset-top)) -12px 16px;padding:calc(12px + env(safe-area-inset-top)) 12px 12px}
+ .lk-panel-heading{font-size:21px}
+ .lk-panel-close{width:40px;height:40px;flex-basis:40px}
+}
+</style>
+
 </body>
 </html>
