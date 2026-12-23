@@ -2118,6 +2118,8 @@
               <button class="emoji-btn" onclick="toggleStickers()" title="Стикеры">😊</button>
               <textarea id="messageInput" rows="1" placeholder="Сообщение..."
                 onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+              <button class="attach-btn" onclick="openPollModal()" title="Создать опрос в этом чате">📊</button>
+              <button class="attach-btn" onclick="openQuizModal()" title="Создать викторину в этом чате">🧠</button>
               <button class="attach-btn" onclick="toggleQuickBottomCaption()" title="Подпись внизу фото/видео">⬇️</button>
               <button class="attach-btn" onclick="openMediaPicker()" title="Фото или видео">📎</button>
             </div>
@@ -2334,10 +2336,6 @@
           <button class="modal-option" onclick="showNewChatForm('channel')">
             <div class="opt-icon green">📢</div>
             <div class="opt-text"><span>Новый канал</span><span>Публикации и новости</span></div>
-          </button>
-          <button class="modal-option" onclick="closePlusMenu(); openPollModal();">
-            <div class="opt-icon teal">📊</div>
-            <div class="opt-text"><span>Новый опрос</span><span>Голосование в чат или канал</span></div>
           </button>
           <button class="modal-option" onclick="closePlusMenu(); openTopicModal();">
             <div class="opt-icon blue">🗂</div>
@@ -6509,8 +6507,8 @@
   document.getElementById('quizCancelBtn').onclick = () => quizDlg.close();
 
   window.openQuizModal = function() {
-    if (!currentChatId && currentTab !== 'posts') {
-      if (typeof showToast === 'function') showToast('Откройте чат или вкладку «Посты»');
+    if (!currentChatId || !chats.some(c => c.id === currentChatId)) {
+      if (typeof showToast === 'function') showToast('Сначала откройте любой чат');
       return;
     }
     ['quizQInput', 'quizOpt0', 'quizOpt1', 'quizOpt2', 'quizExplainInput'].forEach(id => {
@@ -6534,40 +6532,26 @@
     const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
     const quizData = { question: q, options: opts, correctIndex: correct, explain, myChoice: null };
 
-    if (currentChatId) {
-      const chat = chats.find(c => c.id === currentChatId);
-      if (chat) {
-        const ch = isChannel(chat);
-        chat.messages.push({
-          id: 'm' + Date.now(),
-          text: 'Викторина: ' + q,
-          quiz: quizData,
-          time,
-          isMe: !ch,
-          comments: ch ? [] : undefined
-        });
-        chat.lastMessage = '🧠 ' + q;
-        chat.time = time;
-        saveState();
-        renderMessages(chat);
-        handleSearch();
-      }
-    } else {
-      statusPosts.unshift({
-        id: 'sp' + Date.now(),
-        author: 'Я',
-        time,
-        tag: 'Викторина',
-        views: 1,
-        text: q,
-        quiz: quizData,
-        likes: 0,
-        comments: []
-      });
-      saveState();
-      updateCounters();
-      renderPostsPanel(document.getElementById('searchInput')?.value || '');
+    const chat = chats.find(c => c.id === currentChatId);
+    if (!chat) {
+      if (typeof showToast === 'function') showToast('Сначала откройте любой чат');
+      quizDlg.close();
+      return;
     }
+    const ch = isChannel(chat);
+    chat.messages.push({
+      id: 'm' + Date.now(),
+      text: 'Викторина: ' + q,
+      quiz: quizData,
+      time,
+      isMe: !ch,
+      comments: ch ? [] : undefined
+    });
+    chat.lastMessage = '🧠 ' + q;
+    chat.time = time;
+    saveState();
+    renderMessages(chat);
+    handleSearch();
     quizDlg.close();
     if (typeof showToast === 'function') showToast('Викторина добавлена');
   };
