@@ -6699,10 +6699,16 @@
       const usernameKey = value => String(value || '').trim().replace(/^@/, '').toLowerCase();
       const publishProfile = async user => {
         if (!user) return;
-        const key = usernameKey(window.profile && window.profile.username);
+        let key = usernameKey(window.profile && window.profile.username);
         if (!key || key === 'linksy_user' || !/^[a-z0-9_]{3,24}$/.test(key)) {
-          status.textContent = 'Нужен уникальный @ник из 3–24 символов (латиница, цифры, _).';
-          return;
+          const chosen = prompt('Придумай уникальный @ник Linksy (3–24 символа, латиница, цифры или _):');
+          key = usernameKey(chosen);
+          if (!key || !/^[a-z0-9_]{3,24}$/.test(key)) {
+            status.textContent = 'Для поиска друзей нужен корректный @ник.';
+            return;
+          }
+          window.profile.username = '@' + key;
+          window.saveState();
         }
         const usernameRef = db.collection('usernames').doc(key);
         const userRef = db.collection('users').doc(user.uid);
