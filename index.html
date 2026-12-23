@@ -7761,6 +7761,7 @@ html.lk-dark .lk-custom-icon{filter:drop-shadow(0 2px 3px #000b)}
  const emoji=/[\p{Extended_Pictographic}\uFE0F\u200D]+/u;
  const process=b=>{
   if(!b||b.dataset.lkOriginalIconDone)return;
+  if(b.classList.contains('chat-dots-btn') || /^\\s*⋮/.test(b.textContent||'')){b.dataset.lkOriginalIconDone='1';return;}
   const textNodes=[];
   const walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
   while(walker.nextNode())textNodes.push(walker.currentNode);
