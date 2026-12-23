@@ -5475,12 +5475,13 @@
           comments: ch ? [] : undefined
         };
         chat.messages.push(newMsg);
+        if (chat.remoteConversationId && window.linksyOnlineSend) window.linksyOnlineSend(chat, newMsg).catch(err => showToast('Не удалось отправить онлайн: ' + err.message));
         chat.lastMessage = text;
         chat.time = time;
         lastSentTimestamp = Date.now();
         cancelComposeMode();
 
-        if (!ch && !isGroup(chat) && !chat.isSelf && (!profile || profile.autoReply !== false)) {
+        if (!chat.remoteConversationId && !ch && !isGroup(chat) && !chat.isSelf && (!profile || profile.autoReply !== false)) {
           if (chat.isAI) triggerTypingAndReply(chat, text, chat);
           else triggerTypingAndReply(chat);
         }
@@ -6635,6 +6636,8 @@
   window.renderChatList = renderChatList;
   window.renderMessages = renderMessages;
   window.applyProfileVisuals = applyProfileVisuals;
+  window.openChat = openChat;
+  window.sendMessage = sendMessage;
 
   // Download HTML button removed.
 
@@ -6664,7 +6667,7 @@
   const panel = document.createElement('div');
   panel.id = 'linksyCloudPanel';
   panel.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:9998;background:var(--surface,#fff);color:var(--text,#222);border:1px solid var(--border,#ddd);border-radius:14px;padding:10px 12px;box-shadow:0 5px 24px #0002;font:12px Inter,sans-serif;max-width:250px';
-  panel.innerHTML = '<b>☁️ Linksy Online</b><div id="linksyCloudStatus" style="margin:5px 0 8px">Проверка подключения…</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="linksyCloudLogin">Войти</button><button id="linksyCloudRegister">Регистрация</button><button id="linksyCloudLogout">Выйти</button></div>';
+  panel.innerHTML = '<b>☁️ Linksy Online</b><div id="linksyCloudStatus" style="margin:5px 0 8px">Проверка подключения…</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button id="linksyCloudLogin">Войти</button><button id="linksyCloudRegister">Регистрация</button><button id="linksyCloudLogout">Выйти</button><button id="linksyFindUser">Найти по @нику</button></div>';
   document.addEventListener('DOMContentLoaded', () => {
     document.body.appendChild(panel);
     panel.querySelectorAll('button').forEach(b => b.style.cssText='border:0;border-radius:8px;padding:7px 9px;background:#6C5CE7;color:white;font:600 11px Inter;cursor:pointer');
@@ -6691,6 +6694,79 @@
         if (!auth.currentUser || applyingCloud) return;
         await db.collection('users').doc(auth.currentUser.uid).collection('sync').doc('state').set(getState());
       };
+      let activeConversationUnsubscribe = null;
+      const usernameKey = value => String(value || '').trim().replace(/^@/, '').toLowerCase();
+      const publishProfile = async user => {
+        if (!user) return;
+        const key = usernameKey(window.profile && window.profile.username);
+        if (!key || key === 'linksy_user' || !/^[a-z0-9_]{3,24}$/.test(key)) {
+          status.textContent = 'Нужен уникальный @ник из 3–24 символов (латиница, цифры, _).';
+          return;
+        }
+        const usernameRef = db.collection('usernames').doc(key);
+        const userRef = db.collection('users').doc(user.uid);
+        await db.runTransaction(async tx => {
+          const existing = await tx.get(usernameRef);
+          if (existing.exists && existing.data().uid !== user.uid) throw new Error('Этот @ник уже занят.');
+          if (!existing.exists) tx.set(usernameRef, { uid: user.uid });
+          tx.set(userRef, {
+            uid: user.uid, username: '@' + key,
+            name: (window.profile && window.profile.name) || 'Пользователь Linksy',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        });
+      };
+      const watchConversation = chat => {
+        if (activeConversationUnsubscribe) activeConversationUnsubscribe();
+        if (!chat || !chat.remoteConversationId || !auth.currentUser) return;
+        const ref = db.collection('conversations').doc(chat.remoteConversationId).collection('messages').orderBy('createdAt');
+        activeConversationUnsubscribe = ref.onSnapshot(snapshot => {
+          chat.messages = snapshot.docs.map(doc => {
+            const m = doc.data();
+            const date = m.createdAt && m.createdAt.toDate ? m.createdAt.toDate() : new Date();
+            return { id: doc.id, text: m.text || '', time: date.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), isMe: m.senderId === auth.currentUser.uid, senderId: m.senderId };
+          });
+          const last = chat.messages[chat.messages.length - 1];
+          chat.lastMessage = last ? last.text : 'Нет сообщений';
+          chat.time = last ? last.time : '';
+          try { window.saveState(); if (window.currentChatId === chat.id) window.renderMessages(chat); window.renderChatList(); } catch(e) {}
+        }, err => status.textContent = 'Ошибка онлайн-чата: ' + err.message);
+      };
+      window.linksyOnlineSend = async (chat, message) => {
+        if (!auth.currentUser || !chat.remoteConversationId) throw new Error('Сначала войди в аккаунт.');
+        await db.collection('conversations').doc(chat.remoteConversationId).collection('messages').doc(String(message.id)).set({
+          senderId: auth.currentUser.uid, text: String(message.text || '').slice(0, 4000),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      };
+      document.getElementById('linksyFindUser').onclick = async () => {
+        try {
+          if (!auth.currentUser) { status.textContent = 'Сначала войди в аккаунт.'; return; }
+          const key = usernameKey(prompt('Введи @ник пользователя Linksy:'));
+          if (!key || !/^[a-z0-9_]{3,24}$/.test(key)) return;
+          const usernameSnap = await db.collection('usernames').doc(key).get();
+          if (!usernameSnap.exists) { status.textContent = 'Пользователь не найден.'; return; }
+          const otherUid = usernameSnap.data().uid;
+          if (!otherUid || otherUid === auth.currentUser.uid) { status.textContent = 'Это твой собственный аккаунт.'; return; }
+          const otherSnap = await db.collection('users').doc(otherUid).get();
+          if (!otherSnap.exists) { status.textContent = 'Профиль не найден.'; return; }
+          const other = otherSnap.data();
+          const members = [auth.currentUser.uid, otherUid].sort();
+          const conversationId = members.join('__');
+          await db.collection('conversations').doc(conversationId).set({ members, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+          let chat = window.chats.find(c => c.remoteConversationId === conversationId);
+          if (!chat) {
+            chat = { id: 'online_' + conversationId, remoteConversationId: conversationId, name: other.name || other.username, username: other.username, lastMessage: 'Онлайн-чат создан', time: '', unread: 0, online: true, type: 'contact', messages: [], isOnlineContact: true };
+            window.chats.unshift(chat); window.saveState(); window.renderChatList();
+          }
+          window.openChat(chat.id); watchConversation(chat);
+          status.textContent = 'Онлайн-чат с ' + (other.username || other.name) + ' открыт.';
+        } catch(e) { status.textContent = 'Ошибка: ' + e.message; }
+      };
+      window.linksyOpenOnlineChat = chatId => {
+        const chat = window.chats.find(c => c.id === chatId);
+        if (chat) watchConversation(chat);
+      };
       window.linksyCloudSync = syncNow;
       const originalSave = window.saveState;
       if (typeof originalSave === 'function') window.saveState = function(...args) {
@@ -6704,6 +6780,7 @@
       auth.onAuthStateChanged(async user => {
         if (!user) { status.textContent='Не выполнен вход. Данные только на этом устройстве.'; return; }
         status.textContent='Подключено: '+user.email;
+        try { await publishProfile(user); } catch(e) { status.textContent='Вход выполнен, проблема с @ником: '+e.message; }
         const ref = db.collection('users').doc(user.uid).collection('sync').doc('state');
         const snap = await ref.get();
         if (snap.exists) applyState(snap.data());
