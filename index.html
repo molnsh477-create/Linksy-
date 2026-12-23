@@ -4059,6 +4059,16 @@
       saveState();
       applyProfileVisuals();
       syncTopEmailButton();
+      renderChatList();
+      if (currentChatId === 'self') {
+        const selfAvatarEl = document.getElementById('chatAvatar');
+        if (selfAvatarEl) {
+          if (profile.avatarType === 'image' && profile.avatarImage) selfAvatarEl.innerHTML = '<img src="' + escapeHtml(profile.avatarImage) + '" alt="Ваш аватар" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+          else selfAvatarEl.textContent = profile.avatarEmoji || (profile.name || 'Я')[0] || 'Я';
+        }
+        const selfChat = chats.find(c => c.id === 'self');
+        if (selfChat) setDefaultHeaderStatus(selfChat);
+      }
       showToast('Профиль и настройки сохранены');
     }
 
