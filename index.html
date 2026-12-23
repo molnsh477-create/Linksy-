@@ -4549,7 +4549,7 @@
       }
 
       const items = sortChatsPinnedFirst(
-        chats.filter(c => { const q = filter.toLowerCase(); return !isChannel(c) && (c.name.toLowerCase().includes(q) || (q && c.messages.some(m => (m.text || '').toLowerCase().includes(q)))); })
+        chats.filter(c => { const q = filter.toLowerCase().trim(); const name = String(c.name || '').toLowerCase(); const username = String(c.username || c.handle || '').toLowerCase().replace(/^@/, ''); return !isChannel(c) && (!q || name.includes(q) || username.includes(q.replace(/^@/, '')) || (c.messages || []).some(m => String(m.text || '').toLowerCase().includes(q))); })
       );
       items.forEach(c => list.appendChild(createChatElement(c)));
     }
@@ -6745,6 +6745,92 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
       };
+      // Search users directly from the main chat search field.
+      let usernameSearchTimer = null;
+      let usernameSearchToken = 0;
+      const ensureUsernameResults = () => {
+        let box = document.getElementById('linksyUserSearchResults');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'linksyUserSearchResults';
+          box.style.cssText = 'display:none;margin:4px 12px 10px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);font:13px Inter,sans-serif';
+          const search = document.querySelector('.search-box');
+          if (search) search.after(box);
+        }
+        return box;
+      };
+      window.linksySearchUsername = async raw => {
+        const box = ensureUsernameResults();
+        const key = usernameKey(raw);
+        const token = ++usernameSearchToken;
+        if (!key || !/^[a-z0-9_]{3,24}$/.test(key) || !auth.currentUser) {
+          box.style.display = 'none'; box.innerHTML = ''; return;
+        }
+        box.style.display = 'block';
+        box.textContent = '🔎 Ищем @' + key + '…';
+        try {
+          const snap = await db.collection('usernames').doc(key).get();
+          if (token !== usernameSearchToken) return;
+          if (!snap.exists || !snap.data().uid) {
+            box.textContent = 'Пользователь @' + key + ' не найден. Проверь написание или попроси его войти в Linksy Online.';
+            return;
+          }
+          const uid = snap.data().uid;
+          const own = uid === auth.currentUser.uid;
+          const profileSnap = await db.collection('users').doc(uid).get();
+          if (token !== usernameSearchToken) return;
+          const data = profileSnap.exists ? profileSnap.data() : {};
+          const displayName = data.name || ('@' + key);
+          box.innerHTML = '';
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0';
+          const avatar = document.createElement('div');
+          avatar.textContent = (displayName[0] || 'L').toUpperCase();
+          avatar.style.cssText = 'width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;color:white;font-weight:800;background:linear-gradient(135deg,#6C5CE7,#00CEC9)';
+          const info = document.createElement('div');
+          info.style.cssText = 'flex:1;min-width:0';
+          const name = document.createElement('b'); name.textContent = displayName;
+          const nick = document.createElement('div'); nick.textContent = '@' + key; nick.style.cssText = 'color:var(--text-secondary);margin-top:2px';
+          info.append(name,nick);
+          const action = document.createElement('button');
+          action.type = 'button'; action.textContent = own ? 'Мой профиль' : 'Открыть чат';
+          action.style.cssText = 'border:0;border-radius:11px;padding:10px 12px;background:linear-gradient(135deg,#6C5CE7,#00B894);color:white;font:600 12px Inter;cursor:pointer;white-space:nowrap';
+          action.onclick = async () => {
+            if (own) { if (typeof window.openProfileView === 'function') window.openProfileView(); return; }
+            try {
+              const members = [auth.currentUser.uid, uid].sort();
+              const conversationId = members.join('__');
+              await db.collection('conversations').doc(conversationId).set({members,createdAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+              let chat = window.chats.find(c => c.remoteConversationId === conversationId);
+              if (!chat) {
+                chat = {id:'online_'+conversationId,remoteConversationId:conversationId,name:displayName,username:'@'+key,lastMessage:'Онлайн-чат создан',time:'',unread:0,online:true,type:'contact',messages:[],isOnlineContact:true};
+                window.chats.unshift(chat); window.saveState(); window.renderChatList();
+              }
+              window.openChat(chat.id); window.linksyOpenOnlineChat?.(chat.id);
+              box.style.display='none'; box.innerHTML='';
+              status.textContent = 'Открыт чат с @' + key + '.';
+            } catch(err) { status.textContent = 'Ошибка открытия чата: ' + err.message; }
+          };
+          row.append(avatar,info,action); box.appendChild(row);
+          if (own) { const note=document.createElement('div');note.textContent='Это ваш аккаунт Linksy.';note.style.cssText='margin-top:8px;color:var(--text-secondary)';box.appendChild(note); }
+        } catch (err) {
+          if (token === usernameSearchToken) box.textContent = 'Не удалось выполнить поиск: ' + (err.message || 'ошибка доступа Firebase');
+        }
+      };
+      const mainSearch = document.getElementById('searchInput');
+      if (mainSearch && !mainSearch.dataset.usernameSearchBound) {
+        mainSearch.dataset.usernameSearchBound = '1';
+        mainSearch.addEventListener('input', () => {
+          clearTimeout(usernameSearchTimer);
+          const val = mainSearch.value.trim();
+          if (!val.startsWith('@') || val.length < 4) {
+            const box = document.getElementById('linksyUserSearchResults');
+            if (box) { box.style.display='none'; box.innerHTML=''; }
+            return;
+          }
+          usernameSearchTimer = setTimeout(() => window.linksySearchUsername(val), 350);
+        });
+      }
       document.getElementById('linksyFindUser').onclick = async () => {
         try {
           if (!auth.currentUser) { status.textContent = 'Сначала войди в аккаунт.'; return; }
@@ -7122,5 +7208,27 @@ html.lk-dark .wa-sheet,html.lk-dark .modal{background:var(--surface);color:var(-
 })();
 </script>
 
-</body>
+
+<!-- LINKSY DISTINCT BUTTON DESIGNS -->
+<style id="linksy-distinct-buttons">
+/* Give each button family its own clear visual identity. */
+.header-actions .icon-btn{border-radius:13px;background:linear-gradient(145deg,#f2f0ff,#e9f8f7);box-shadow:0 2px 8px #5142b512}
+.header-actions .icon-btn.primary{background:linear-gradient(135deg,#6C5CE7,#00B894);color:#fff;box-shadow:0 5px 13px #6C5CE744}
+.tab-btn{border:1px solid var(--border);border-radius:999px;background:transparent;letter-spacing:-.15px}
+.tab-btn.active{border-color:transparent;background:linear-gradient(120deg,#6C5CE7,#8175ef);box-shadow:0 4px 12px #6C5CE733}
+.send-btn{background:linear-gradient(145deg,#6C5CE7,#5141cf);box-shadow:0 5px 13px #6C5CE744}
+.attach-btn{width:36px;height:36px;border-radius:12px;background:#eef0ff;color:#6C5CE7}
+.emoji-btn{width:36px;height:36px;border-radius:12px;background:#e9fbf8;color:#008f89}
+.btn-create,.settings-action-btn{border-radius:13px;border:1px solid #6C5CE733;background:linear-gradient(135deg,#6C5CE7,#7668ed);color:#fff;box-shadow:0 4px 10px #6C5CE722}
+.btn-cancel{border-radius:13px;border:1px solid var(--border);background:var(--surface);color:var(--text)}
+.add-topic-btn{border-style:solid;border-width:1px;background:linear-gradient(110deg,#f4f1ff,#effcfb)}
+.chat-dots-btn{border:1px solid transparent;border-radius:50%}
+.chat-dots-btn:active,.icon-btn:active,.send-btn:active,.tab-btn:active{transform:scale(.94)}
+.context-item{border-radius:12px;margin:3px 5px;width:calc(100% - 10px)}
+#linksyUserSearchResults button{min-height:40px}
+html.lk-dark .header-actions .icon-btn,html.lk-dark .attach-btn,html.lk-dark .emoji-btn{background:#292b40;color:#dcd8ff}
+html.lk-dark .add-topic-btn{background:#29283f;color:#dcd8ff}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+\n</body>
 </html>
