@@ -4663,9 +4663,7 @@
       const chat = chats.find(c => c.id === settingsTargetChatId);
       if (!chat) return;
 
-      if (chat.isSelf) {
-        statusText.textContent = profile && profile.username ? (profile.username.startsWith('@') ? profile.username : '@' + profile.username) : 'Ваш личный чат';
-      } else if (isChannel(chat)) {
+      if (isChannel(chat)) {
         chat.allowMemberWrite = document.getElementById('setChannelAllowWrite').checked;
         chat.allowComments = document.getElementById('setChannelAllowComments').checked;
       }
@@ -5147,7 +5145,10 @@
       const ch = isChannel(chat);
       const gr = isGroup(chat);
       const avatar = document.getElementById('chatAvatar');
-      avatar.textContent = gr ? '👥' : (ch ? '📢' : (chat.name || '?')[0].toUpperCase());
+      if (chat.isSelf && profile) {
+        if (profile.avatarType === 'image' && profile.avatarImage) avatar.innerHTML = '<img src="' + escapeHtml(profile.avatarImage) + '" alt="Ваш аватар" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+        else avatar.textContent = profile.avatarEmoji || (profile.name || 'Я')[0] || 'Я';
+      } else avatar.textContent = gr ? '👥' : (ch ? '📢' : (chat.name || '?')[0].toUpperCase());
       avatar.className = 'avatar' + (gr ? ' group' : (ch ? ' channel' : ''));
 
       document.getElementById('chatName').textContent = chat.name;
@@ -5220,7 +5221,9 @@
       const statusText = document.getElementById('statusText');
       statusEl.classList.remove('online', 'typing');
 
-      if (isChannel(chat)) {
+      if (chat.isSelf) {
+        statusText.textContent = profile && profile.username ? (profile.username.startsWith('@') ? profile.username : '@' + profile.username) : 'Ваш личный чат';
+      } else if (isChannel(chat)) {
         const modeNote = chat.allowMemberWrite ? ' · пишут все' : ' · только создатель';
         statusText.textContent = `${chat.subscribers || 1} подписчиков${modeNote}`;
       } else if (chat.online) {
