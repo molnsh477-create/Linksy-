@@ -4576,7 +4576,7 @@
       if (isGroup(chat) || isChannel(chat)) {
         menu.innerHTML = `
           <button class="context-item" onclick="closeContextMenu(); openSettingsModal('${chat.id}');">
-            <span>⚙️</span><span>Настройки</span>
+            <span class="lk-chat-settings-gear" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lkChatGear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b4a6ff"/><stop offset=".55" stop-color="#7665ed"/><stop offset="1" stop-color="#4034aa"/></linearGradient></defs><path d="M13 2.8h6l1.1 3.1 2.5 1 2.9-1.2 4.2 4.2-1.2 2.9 1 2.5 3.1 1.1v6l-3.1 1.1-1 2.5 1.2 2.9-4.2 4.2-2.9-1.2-2.5 1-1.1 3.1h-6l-1.1-3.1-2.5-1-2.9 1.2-4.2-4.2 1.2-2.9-1-2.5L0 22.4v-6l3.1-1.1 1-2.5-1.2-2.9 4.2-4.2 2.9 1.2 2.5-1z" transform="translate(1 1) scale(.9)" fill="url(#lkChatGear)" stroke="#382d91" stroke-width=".8"/><circle cx="16" cy="16" r="5.2" fill="#211b55"/><circle cx="16" cy="16" r="2.6" fill="#e5dfff"/></svg></span><span>Настройки</span>
           </button>
           <button class="context-item" onclick="closeContextMenu(); openInfoModal('${chat.id}');">
             <span>ℹ️</span><span>Информация</span>
@@ -4585,7 +4585,7 @@
       } else {
         menu.innerHTML = `
           <button class="context-item" onclick="closeContextMenu(); openSettingsModal('${chat.id}');">
-            <span>⚙️</span><span>Настройки</span>
+            <span class="lk-chat-settings-gear" aria-hidden="true"><svg viewBox="0 0 32 32" width="30" height="30" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="lkChatGear" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b4a6ff"/><stop offset=".55" stop-color="#7665ed"/><stop offset="1" stop-color="#4034aa"/></linearGradient></defs><path d="M13 2.8h6l1.1 3.1 2.5 1 2.9-1.2 4.2 4.2-1.2 2.9 1 2.5 3.1 1.1v6l-3.1 1.1-1 2.5 1.2 2.9-4.2 4.2-2.9-1.2-2.5 1-1.1 3.1h-6l-1.1-3.1-2.5-1-2.9 1.2-4.2-4.2 1.2-2.9-1-2.5L0 22.4v-6l3.1-1.1 1-2.5-1.2-2.9 4.2-4.2 2.9 1.2 2.5-1z" transform="translate(1 1) scale(.9)" fill="url(#lkChatGear)" stroke="#382d91" stroke-width=".8"/><circle cx="16" cy="16" r="5.2" fill="#211b55"/><circle cx="16" cy="16" r="2.6" fill="#e5dfff"/></svg></span><span>Настройки</span>
           </button>
           <button class="context-item" onclick="closeContextMenu(); openInfoModal('${chat.id}');">
             <span>ℹ️</span><span>Информация о контакте</span>
@@ -7807,7 +7807,7 @@ html.lk-dark .lk-custom-icon{filter:drop-shadow(0 2px 3px #000b)}
  const emoji=/[\\p{Extended_Pictographic}\\uFE0F\\u200D]+/u;
  const process=b=>{
   if(!b||b.dataset.lkOriginalIconDone)return;
-  if(b.classList.contains('chat-dots-btn') || /^\\s*⋮/.test(b.textContent||'')){b.dataset.lkOriginalIconDone='1';return;}
+  if(b.classList.contains('chat-dots-btn') || /^(?:⋮|⋯|…|\\.\\.\\.)$/.test((b.textContent||'').trim())){b.dataset.lkOriginalIconDone='1';return;}
   if(b.querySelector('svg')){b.dataset.lkOriginalIconDone='1';return;}
   const key=choose(b); if(!key)return;
   const nodes=[],walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);
@@ -8117,7 +8117,7 @@ html.lk-dark #infoModal>.modal,html.lk-dark #settingsModal>.modal{background:#08
 </style>
 <script id="linksy-original-models-for-all-buttons">
 (()=>{
- const skip=b=>b.classList.contains('chat-dots-btn')||/^\\s*⋮/.test(b.textContent||'')||/chat-dots-btn|three.?dots|ellipsis/.test((b.className||'')+' '+(b.getAttribute('aria-label')||''));
+ const skip=b=>b.classList.contains('chat-dots-btn')||/^(?:⋮|⋯|…|\\.\\.\\.)$/.test((b.textContent||'').trim())||/chat-dots-btn|three.?dots|ellipsis/.test((b.className||'')+' '+(b.getAttribute('aria-label')||''));
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
  const shapes=[
   '<path d="M12 2.8 14.4 8l5.6.8-4 3.9.9 5.6-4.9-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" fill="url(#g)"/><circle cx="12" cy="12" r="2" fill="#fff"/>',
