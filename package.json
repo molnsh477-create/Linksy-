@@ -1,6 +1,6 @@
 {
   "name": "linksy-android",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "scripts": {
     "build:web": "mkdir -p www && cp index.html linksy-logo.svg www/",
