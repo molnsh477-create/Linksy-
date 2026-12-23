@@ -1696,7 +1696,7 @@
     .picker-item.selected .picker-check { background: var(--primary); border-color: var(--primary); }
     .selected-preview { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; min-height: 18px; }
   </style>
-</head>
+<style id="linksy-original-button-models">.lk-model-icon{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}.icon-btn .lk-model-icon{width:22px;height:22px}.icon-btn.primary .lk-model-icon{width:25px;height:25px;stroke-width:2.5}.attach-btn .lk-model-icon,.emoji-btn .lk-model-icon{width:23px;height:23px;color:var(--primary)}.attach-btn,.emoji-btn{display:grid;place-items:center;min-width:30px;min-height:34px;border-radius:10px;transition:background .18s,transform .18s}.attach-btn:active,.emoji-btn:active{background:rgba(108,92,231,.12);transform:scale(.91)}.send-btn .lk-model-icon{width:23px;height:23px;stroke:white;stroke-width:2.1}.send-btn{border-radius:15px 15px 15px 6px;box-shadow:0 5px 13px rgba(108,92,231,.24)}.icon-btn:active{transform:scale(.92)}html.lk-dark .attach-btn .lk-model-icon,html.lk-dark .emoji-btn .lk-model-icon{color:#a99fff}</style></head>
 <body>
   <div class="splash-screen" id="splashScreen" aria-live="polite">
     <div class="splash-card">
@@ -1721,10 +1721,10 @@
 
         </div>
         <div class="header-actions">
-          <button class="icon-btn" id="profileHeaderBtn" title="Мой профиль и настройки" onclick="openProfileView()">👤</button>
-          <button class="icon-btn" title="Сбросить демо-данные" onclick="resetDemoData()">↺</button>
-          <button class="icon-btn" title="Поиск" onclick="document.getElementById('searchInput').focus()">🔍</button>
-          <button class="icon-btn primary" title="Создать" onclick="openPlusMenu()">+</button>
+          <button class="icon-btn" id="profileHeaderBtn" title="Мой профиль и настройки" onclick="openProfileView()"><svg class="lk-model-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+          <button class="icon-btn" title="Сбросить демо-данные" onclick="resetDemoData()"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7.5 7.5 0 1 1-2-5"/></svg></button>
+          <button class="icon-btn" title="Поиск" onclick="document.getElementById('searchInput').focus()"><svg class="lk-model-icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button>
+          <button class="icon-btn primary" title="Создать" onclick="openPlusMenu()"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
         </div>
       </div>
 
@@ -2069,8 +2069,8 @@
             </div>
           </div>
           <div class="header-actions-chat">
-            <button class="icon-btn" title="Поиск по сообщениям" onclick="toggleInChatSearch()">🔎</button>
-            <button class="icon-btn" title="Настройки" onclick="openCurrentChatSettings()">⚙️</button>
+            <button class="icon-btn" title="Поиск по сообщениям" onclick="toggleInChatSearch()"><svg class="lk-model-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></button>
+            <button class="icon-btn" title="Настройки" onclick="openCurrentChatSettings()"><svg class="lk-model-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M19 13.5l1 1.7-2 2-1.7-1a7 7 0 0 1-1.5.6l-.5 2h-2.8l-.5-2a7 7 0 0 1-1.5-.6l-1.7 1-2-2 1-1.7a7 7 0 0 1-.6-1.5l-2-.5V8.7l2-.5a7 7 0 0 1 .6-1.5l-1-1.7 2-2 1.7 1a7 7 0 0 1 1.5-.6l.5-2h2.8l.5 2a7 7 0 0 1 1.5.6l1.7-1 2 2-1 1.7a7 7 0 0 1 .6 1.5l2 .5V12l-2 .5"/></svg></button>
             <button class="icon-btn" title="Информация" onclick="openCurrentChatInfo()">⋮</button>
           </div>
         </div>
@@ -2123,13 +2123,13 @@
           </div>
           <div class="input-row">
             <div class="input-box">
-              <button class="emoji-btn" onclick="toggleStickers()" title="Стикеры">😊</button>
+              <button class="emoji-btn" onclick="toggleStickers()" title="Стикеры"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="M5 3.5h14a2 2 0 0 1 2 2v9.2L13.2 22H5a2 2 0 0 1-2-2v-14a2 2 0 0 1 2-2Z"/><path d="M13 22v-6.3a1 1 0 0 1 1-1h7M8 9h.1M16 9h.1M8 13c1.2 1.5 2.5 1.5 4 0"/></svg></button>
               <textarea id="messageInput" rows="1" placeholder="Сообщение..."
                 onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-              <button class="attach-btn" onclick="toggleQuickBottomCaption()" title="Подпись внизу фото/видео">⬇️</button>
-              <button class="attach-btn" onclick="openMediaPicker()" title="Фото или видео">📎</button>
+              <button class="attach-btn" onclick="toggleQuickBottomCaption()" title="Подпись внизу фото/видео"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg></button>
+              <button class="attach-btn" onclick="openMediaPicker()" title="Фото или видео"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="m8.5 12.5 6.8-6.8a4 4 0 0 1 5.7 5.7l-8.8 8.8a6 6 0 0 1-8.5-8.5l8.5-8.5"/></svg></button>
             </div>
-            <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Отправить">➤</button>
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Отправить"><svg class="lk-model-icon" viewBox="0 0 24 24"><path d="M3 11.2 21 3l-6.8 18-3.1-7.1L3 11.2Z"/><path d="m11.1 13.9 4.4-4.4"/></svg></button>
           </div>
         </div>
       </div>
