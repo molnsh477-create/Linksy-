@@ -5152,6 +5152,7 @@
       }
       handleSearch();
       renderMessages(chat);
+      if (chat.remoteConversationId && window.linksyOpenOnlineChat) window.linksyOpenOnlineChat(chat.id);
     }
 
     function renderCurrentChatMessages() {
