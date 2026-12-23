@@ -7970,7 +7970,7 @@ html.lk-dark #settingsModal .modal-form-actions{background:linear-gradient(0deg,
  if(typeof original!=='function')return;
  window.openInfoModal=function(chatId){
   original.call(this,chatId);
-  const chat=(window.chats||[]).find(x=>String(x.id)===String(chatId));
+  const chat=chats.find(x=>String(x.id)===String(chatId));
   const box=document.getElementById('infoDetails');
   if(!chat||!box)return;
   const msgs=Array.isArray(chat.messages)?chat.messages:[];
@@ -7979,8 +7979,8 @@ html.lk-dark #settingsModal .modal-form-actions{background:linear-gradient(0deg,
   const photos=msgs.filter(m=>m.media&&m.media.kind!=='video').length;
   const videos=msgs.filter(m=>m.media&&m.media.kind==='video').length;
   const last=msgs.length?((msgs[msgs.length-1].time)||'Время не указано'):'Сообщений пока нет';
-  const kind=chat.isSelf?'Личный чат':(chat.isChannel?'Канал':(Array.isArray(chat.members)?'Группа':'Личный чат'));
-  const members=Array.isArray(chat.members)?chat.members.length:0;
+  const kind=chat.isSelf?'Личный чат':(isChannel(chat)?'Канал':(isGroup(chat)?'Группа':'Личный чат'));
+  const members=Array.isArray(chat.members)?chat.members.length:(Array.isArray(chat.participants)?chat.participants.length:0);
   const safe=v=>String(v??'—').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
   box.insertAdjacentHTML('beforeend',`
    <div class="info-section-label lk-info-extra">Подробная статистика</div>
