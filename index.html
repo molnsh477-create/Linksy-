@@ -7378,5 +7378,50 @@ html.lk-dark #linksyMoreDialog.more-mode > button{background:#263646!important;c
 @media(max-width:768px){.input-box .attach-btn[title="Ещё возможности"]{width:28px!important;min-width:28px!important;flex-basis:28px!important;height:28px!important}#linksyMoreDialog.more-mode{padding:18px 14px calc(18px + env(safe-area-inset-bottom))}#linksyMoreDialog.more-mode > button{min-height:46px!important;font-size:14px!important}}
 </style>
 
+
+<!-- WHATSAPP-INSPIRED CHAT THEME -->
+<style>
+#activeChat{background:#efeae2;color:#111b21}
+#activeChat .chat-header{background:#f0f2f5;border-bottom:1px solid #d8dddf;min-height:64px;padding:8px 12px;gap:10px}
+#activeChat .chat-header .avatar{width:42px;height:42px;border-radius:50%}
+#activeChat .header-info .name{color:#111b21;font-size:16px;font-weight:650}
+#activeChat .header-info .status{color:#667781;font-size:12px}
+#activeChat .header-actions-chat .icon-btn{border:0;background:transparent;color:#54656f;border-radius:50%;width:38px;height:38px}
+#activeChat .messages{background-color:#efeae2;background-image:radial-gradient(rgba(120,105,85,.10) .7px,transparent .7px);background-size:18px 18px;padding:18px 5.5%;gap:7px}
+#activeChat .message{max-width:min(78%,560px)}
+#activeChat .message .bubble{border:0!important;border-radius:9px!important;padding:7px 10px!important;box-shadow:0 1px 1px rgba(0,0,0,.10);font-size:14px;line-height:1.42}
+#activeChat .message.me .bubble{background:#d9fdd3!important;color:#111b21!important;border-bottom-right-radius:3px!important}
+#activeChat .message.other .bubble{background:#fff!important;color:#111b21!important;border-bottom-left-radius:3px!important}
+#activeChat .message.channel-post .bubble{background:#fff!important;color:#111b21!important}
+#activeChat .message-meta{color:#667781;font-size:10.5px;margin-top:2px}
+#activeChat .message.me .message-meta{color:#667781}
+#activeChat .input-area{background:#f0f2f5;border:0;padding:9px 12px max(10px,env(safe-area-inset-bottom))}
+#activeChat .input-box{background:#fff;border-radius:24px;padding:9px 13px;min-height:46px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+#activeChat .input-box textarea{color:#111b21;font-size:15px}
+#activeChat .input-box .emoji-btn,#activeChat .input-box .attach-btn{color:#54656f;opacity:1;font-size:19px}
+#activeChat .send-btn{background:#00a884!important;color:white!important;border-radius:50%!important;width:46px;height:46px;box-shadow:none}
+#activeChat .compose-banner,#activeChat .channel-locked-note{background:#f0f2f5;color:#54656f}
+#activeChat .pinned-bar,#activeChat .inchat-search-bar{background:#f7f8f8;border-color:#d8dddf}
+body.dark-theme #activeChat{background:#0b141a;color:#e9edef}
+body.dark-theme #activeChat .chat-header,body.dark-theme #activeChat .input-area{background:#202c33;border-color:#26343d}
+body.dark-theme #activeChat .header-info .name{color:#e9edef}
+body.dark-theme #activeChat .header-info .status,body.dark-theme #activeChat .message-meta{color:#8696a0}
+body.dark-theme #activeChat .messages{background-color:#0b141a;background-image:radial-gradient(rgba(255,255,255,.045) .7px,transparent .7px)}
+body.dark-theme #activeChat .message.me .bubble{background:#005c4b!important;color:#e9edef!important}
+body.dark-theme #activeChat .message.other .bubble{background:#202c33!important;color:#e9edef!important}
+body.dark-theme #activeChat .input-box{background:#2a3942}
+body.dark-theme #activeChat .input-box textarea{color:#e9edef}
+body.dark-theme #activeChat .input-box .emoji-btn,body.dark-theme #activeChat .input-box .attach-btn{color:#aebac1}
+body.dark-theme #activeChat .compose-banner,body.dark-theme #activeChat .channel-locked-note,body.dark-theme #activeChat .pinned-bar,body.dark-theme #activeChat .inchat-search-bar{background:#202c33;color:#e9edef;border-color:#26343d}
+@media(max-width:600px){
+ #activeChat .chat-header{min-height:58px;padding:6px 8px}
+ #activeChat .header-actions-chat{gap:0}
+ #activeChat .header-actions-chat .icon-btn{width:34px;height:34px}
+ #activeChat .messages{padding:14px 3.5%}
+ #activeChat .message{max-width:88%}
+ #activeChat .input-area{padding:7px 8px max(8px,env(safe-area-inset-bottom))}
+}
+</style>
+
 </body>
 </html>
