@@ -6898,12 +6898,14 @@
       auth.onAuthStateChanged(async user => {
         if (!user) { status.textContent='Не выполнен вход. Данные только на этом устройстве.'; return; }
         status.textContent='Подключено: '+user.email;
-        try { await publishProfile(user); } catch(e) { status.textContent='Вход выполнен, проблема с @ником: '+e.message; }
         const ref = db.collection('users').doc(user.uid).collection('sync').doc('state');
         const snap = await ref.get();
         if (snap.exists) applyState(snap.data());
         else await syncNow();
         if (window.profile) { window.profile.email=user.email||window.profile.email; window.profile.onboardingCompleted=true; try{window.saveState?.();}catch(e){} }
+        // Publish AFTER cloud profile restoration so the directory uses the actual saved @username.
+        try { await publishProfile(user); }
+        catch(e) { status.textContent='Вход выполнен, проблема с @ником: '+e.message; }
         ref.onSnapshot(s => { if (!firstSnapshot && s.exists && !applyingCloud) applyState(s.data()); firstSnapshot=false; }, e => status.textContent='Синхронизация: '+e.message);
       });
       const credentials = async () => {
