@@ -8066,5 +8066,91 @@ html.lk-dark #settingsModal .info-section-label{background:linear-gradient(90deg
 }
 </style>
 
+
+<!-- LINKSY BLACK CHAT PANELS + ORIGINAL BUTTON MODELS -->
+<style id="linksy-black-chat-panels">
+#infoModal>.modal,#settingsModal>.modal{
+ background:linear-gradient(145deg,#08090d 0%,#101116 58%,#090d10 100%)!important;
+ color:#f4f5fa!important;
+}
+#infoModal .lk-panel-top,#settingsModal .lk-panel-top{
+ background:linear-gradient(105deg,#08090d,#15151d 65%,#0b1718)!important;
+ border-color:#292b34!important;box-shadow:0 7px 22px #0008!important;
+}
+#infoModal .lk-panel-heading,#settingsModal .lk-panel-heading{color:#fff!important}
+#infoModal .lk-panel-kicker,#settingsModal .lk-panel-kicker{color:#aaa0ff!important}
+#infoModal .lk-panel-close,#settingsModal .lk-panel-close{
+ background:#202129!important;color:#fff!important;border-color:#383a45!important;
+}
+#infoModal .info-hero{background:linear-gradient(120deg,#191827,#102323)!important;border-color:#30313c!important}
+#infoModal .info-row,#settingsModal .setting-row,
+#settingsModal .modal-select,#settingsModal .settings-action-btn{
+ background:#17191f!important;color:#f4f5fa!important;border-color:#30333d!important;
+ box-shadow:0 3px 12px #0005!important;
+}
+#infoModal .info-row span:first-child,#settingsModal .setting-desc{color:#a5a9b8!important}
+#infoModal .info-row span:last-child,#settingsModal .setting-title,
+#settingsModal .settings-action-btn{color:#f4f5fa!important}
+#infoModal .info-section-label,#settingsModal .info-section-label{
+ background:linear-gradient(90deg,#211d39,#142a2a)!important;color:#c6beff!important;
+}
+#settingsModal .modal-form-actions{background:linear-gradient(0deg,#090b10 80%,transparent)!important}
+#settingsModal input,#settingsModal textarea,#settingsModal select,
+#infoModal input,#infoModal textarea,#infoModal select{
+ background:#20232b!important;color:#fff!important;border-color:#3a3e49!important;
+}
+.inchat-search-bar{
+ background:#08090d!important;color:#fff!important;border-color:#292c35!important;
+}
+.inchat-search-bar input{
+ background:#191b22!important;color:#fff!important;border:1px solid #3b3e49!important;
+}
+.inchat-search-bar input::placeholder{color:#9297a6!important}
+#messageSearchModal,#searchMessagesModal,.search-messages-modal,.message-search-modal,
+.search-results,.message-search-results{
+ background:#090a0e!important;color:#f5f6fa!important;border-color:#30333d!important;
+}
+html.lk-dark #infoModal>.modal,html.lk-dark #settingsModal>.modal{background:#08090d!important}
+@media(max-width:600px){
+ #infoModal>.modal,#settingsModal>.modal{background:#08090d!important}
+}
+</style>
+<script id="linksy-original-models-for-all-buttons">
+(()=>{
+ const skip=b=>b.classList.contains('chat-dots-btn')||/^\\s*⋮/.test(b.textContent||'')||/chat-dots-btn|three.?dots|ellipsis/.test((b.className||'')+' '+(b.getAttribute('aria-label')||''));
+ const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+ const shapes=[
+  '<path d="M12 2.8 14.4 8l5.6.8-4 3.9.9 5.6-4.9-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z" fill="url(#g)"/><circle cx="12" cy="12" r="2" fill="#fff"/>',
+  '<path d="M4 7q0-2 2-2h12q2 0 2 2v8q0 2-2 2h-5l-4 3v-3H6q-2 0-2-2z" fill="url(#g)"/><path d="M8 10h8M8 13h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  '<path d="M12 2 20 6v6q0 6-8 10-8-4-8-10V6z" fill="url(#g)"/><path d="m8 12 2.5 2.5L16 9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>',
+  '<circle cx="12" cy="12" r="9" fill="url(#g)"/><path d="M12 6v12M6 12h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+  '<path d="M12 3 14 9l6 3-6 3-2 6-2-6-6-3 6-3z" fill="url(#g)"/><circle cx="12" cy="12" r="2" fill="#fff"/>',
+  '<path d="M5 4h14v16H5z" rx="3" fill="url(#g)"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+  '<path d="M12 2.5a7 7 0 0 0-7 7c0 5 7 12 7 12s7-7 7-12a7 7 0 0 0-7-7" fill="url(#g)"/><circle cx="12" cy="9.5" r="2.5" fill="#fff"/>',
+  '<path d="M12 2 14.8 8.2 22 9l-5.3 4.8 1.5 7.1L12 17.3l-6.2 3.6 1.5-7.1L2 9l7.2-.8z" fill="url(#g)"/>',
+  '<path d="M4 8h16v12H4z" fill="url(#g)"/><path d="M2.5 8 12 3l9.5 5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
+  '<circle cx="12" cy="12" r="9" fill="url(#g)"/><path d="m7 12 3.2 3.2L17 8.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'
+ ];
+ const palette=[['#a58bff','#5542c8'],['#55d6cb','#168b88'],['#ffbd75','#d36a47'],['#8ab9ff','#426ac6'],['#f08fc0','#a8427b'],['#a6d68b','#4f9561'],['#e6b6ff','#8050bd'],['#78d5ed','#347da8'],['#ffd66e','#bd8530'],['#aab6ca','#596b8a']];
+ const make=(n)=>{
+  const p=palette[n%palette.length],shape=shapes[n%shapes.length],id='lkuniq'+n;
+  return '<span class="lk-custom-icon lk-original-model" aria-hidden="true"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+p[0]+'"/><stop offset="1" stop-color="'+p[1]+'"/></linearGradient></defs>'+shape.replaceAll('url(#g)','url(#'+id+')')+'</svg></span>';
+ };
+ let serial=0;
+ const enhance=b=>{
+  if(!b||skip(b)||b.dataset.lkUniqueModelDone)return;
+  b.dataset.lkUniqueModelDone='1';
+  if(b.querySelector('.lk-custom-icon'))return;
+  if(b.querySelector('svg'))return;
+  const n=hash((b.getAttribute('aria-label')||'')+'|'+(b.title||'')+'|'+(b.textContent||'').trim()+'|'+serial++);
+  const wrap=document.createElement('span');wrap.innerHTML=make(n);
+  b.insertBefore(wrap.firstChild,b.firstChild);
+ };
+ const scan=root=>{if(root.matches?.('button'))enhance(root);root.querySelectorAll?.('button').forEach(enhance)};
+ scan(document);
+ new MutationObserver(rs=>rs.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.documentElement,{subtree:true,childList:true});
+})();
+</script>
+
 </body>
 </html>
