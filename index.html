@@ -7797,5 +7797,102 @@ html.lk-dark .lk-custom-icon{filter:drop-shadow(0 2px 3px #000b)}
  new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)}))).observe(document.documentElement,{subtree:true,childList:true});
 })();
 </script>
-\n</body>
+\n
+<!-- LINKSY CHAT REDESIGN: familiar messenger layout, original Linksy visual identity -->
+<style id="linksy-chat-signature-redesign">
+:root{
+ --bubble-me:linear-gradient(135deg,#6c5ce7 0%,#477fdc 58%,#16b9b0 100%);
+ --bubble-other:#ffffff;
+}
+.chat-area:not(.empty){background:#f0f5f4}
+.chat-header{
+ background:linear-gradient(105deg,#ffffff 0%,#f4f2ff 62%,#eafaf8 100%);
+ border-bottom:1px solid #e2e7ef;
+ box-shadow:0 2px 12px rgba(57,67,110,.045);
+}
+.chat-header .avatar{box-shadow:0 3px 10px rgba(77,91,190,.18)}
+.messages{
+ background-color:#edf4f1;
+ background-image:
+ radial-gradient(circle at 14px 14px,rgba(65,132,119,.075) 1.4px,transparent 1.8px),
+ radial-gradient(circle at 42px 42px,rgba(108,92,231,.055) 1.2px,transparent 1.8px);
+ background-size:56px 56px;
+ padding:18px clamp(10px,3vw,28px);
+ gap:7px;
+}
+.message{max-width:min(76%,620px);gap:0}
+.message .bubble{
+ border-radius:17px;
+ padding:9px 13px;
+ box-shadow:0 2px 5px rgba(31,48,68,.07);
+}
+.message.me .bubble{
+ background:linear-gradient(135deg,#6c5ce7 0%,#5477df 55%,#20b9ad 100%);
+ color:#fff;
+ border:0;
+ border-bottom-right-radius:5px;
+ box-shadow:0 3px 9px rgba(80,100,190,.18);
+}
+.message.other .bubble{
+ background:#fff;
+ color:#253044;
+ border:1px solid rgba(120,139,157,.13);
+ border-bottom-left-radius:5px;
+}
+.message.channel-post .bubble{
+ border-radius:17px;
+ border:1px solid #e4e9ee;
+ box-shadow:0 3px 12px rgba(40,60,80,.06);
+}
+.input-area{
+ background:linear-gradient(110deg,#fff 0%,#f8f7ff 65%,#f0fbfa 100%);
+ border-top:1px solid #e4e8ef;
+ padding-top:10px;
+}
+.input-row{gap:9px}
+.input-box{
+ background:#fff;
+ border:1px solid #e3e5f0;
+ border-radius:24px;
+ box-shadow:0 2px 9px rgba(53,62,103,.07);
+ padding:9px 13px;
+}
+.input-box:focus-within{
+ border-color:rgba(108,92,231,.55);
+ box-shadow:0 0 0 3px rgba(108,92,231,.09);
+}
+.send-btn{
+ background:linear-gradient(145deg,#7465ed,#4e7cda 65%,#18b7ae);
+ box-shadow:0 4px 12px rgba(91,91,205,.24);
+}
+.send-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.pinned-bar,.inchat-search-bar{backdrop-filter:blur(12px)}
+html.lk-dark .chat-area:not(.empty){background:#111c24}
+html.lk-dark .chat-header{
+ background:linear-gradient(110deg,#202033,#1b3035);
+ border-color:#34434d;
+}
+html.lk-dark .messages{
+ background-color:#101d24;
+ background-image:
+ radial-gradient(circle at 14px 14px,rgba(117,190,174,.09) 1.3px,transparent 1.8px),
+ radial-gradient(circle at 42px 42px,rgba(150,135,255,.07) 1.2px,transparent 1.8px);
+}
+html.lk-dark .message.other .bubble{
+ background:#26343d;color:#edf5f7;border-color:#354650;
+}
+html.lk-dark .input-area{background:#1b2430;border-color:#35434d}
+html.lk-dark .input-box{background:#26343d;border-color:#3a4b57}
+@media(max-width:768px){
+ .chat-header{background:linear-gradient(105deg,#fff,#f3f1ff 68%,#e9f9f7)}
+ #activeChat .messages{padding:13px 9px 11px;gap:7px}
+ #activeChat .message{max-width:88%}
+ #activeChat .message .bubble{padding:9px 12px;border-radius:16px}
+ #activeChat .message.me .bubble{border-bottom-right-radius:5px}
+ #activeChat .message.other .bubble{border-bottom-left-radius:5px}
+ #activeChat .input-area{padding-top:8px}
+}
+html.lk-dark .chat-header{background:linear-gradient(105deg,#202033,#1b3035)}
+</style>
+</body>
 </html>
