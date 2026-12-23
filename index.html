@@ -6404,10 +6404,16 @@
     sendBtn.addEventListener('pointermove',e=>{
       const token=press;if(!token||token.locked)return;
       const dx=e.clientX-token.x,dy=e.clientY-token.y;
-      if(dy < -75 && token.started && token.recorder?.state==='recording'){
+      if(dy < -140 && token.started && token.recorder?.state==='recording'){
         token.locked=true;
         sendBtn.classList.add('recording-locked');
         hint('Запись закреплена · нажмите 🔴 чтобы отправить');
+        return;
+      }
+      if(token.kind==='circle' && dx < -150 && Math.abs(dy)<110 && token.started && token.recorder?.state==='recording'){
+        token.locked=true;
+        sendBtn.classList.add('recording-locked');
+        hint('Кружок закреплён · нажмите 🔴 чтобы отправить');
         return;
       }
       if(dx < -75 && Math.abs(dy)<110 && token.kind!=='circle'){
