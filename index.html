@@ -2126,8 +2126,6 @@
               <button class="emoji-btn" onclick="toggleStickers()" title="Стикеры">😊</button>
               <textarea id="messageInput" rows="1" placeholder="Сообщение..."
                 onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
-              <button class="attach-btn" onclick="openPollModal()" title="Создать опрос в этом чате">📊</button>
-              <button class="attach-btn" onclick="openQuizModal()" title="Создать викторину в этом чате">🧠</button>
               <button class="attach-btn" onclick="toggleQuickBottomCaption()" title="Подпись внизу фото/видео">⬇️</button>
               <button class="attach-btn" onclick="openMediaPicker()" title="Фото или видео">📎</button>
             </div>
@@ -4498,17 +4496,20 @@
       const ch = isChannel(chat);
       const gr = isGroup(chat);
       const initial = (chat.name || '?')[0].toUpperCase();
+      const selfProfile = chat.isSelf && profile ? profile : null;
+      const selfAvatar = selfProfile ? (selfProfile.avatarType === 'image' && selfProfile.avatarImage ? '<img src="' + escapeHtml(selfProfile.avatarImage) + '" alt="Ваш аватар" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block">' : escapeHtml(selfProfile.avatarEmoji || (selfProfile.name || 'Я')[0] || 'Я')) : '★';
+      const selfUsername = selfProfile && selfProfile.username ? escapeHtml(selfProfile.username.startsWith('@') ? selfProfile.username : '@' + selfProfile.username) : '';
       const pinIcon = chat.pinnedTop ? '📌 ' : '';
       const muteIcon = chat.muted ? ' 🔕' : '';
 
       el.innerHTML = `
         <div class="avatar ${gr ? 'group' : (ch ? 'channel' : '')}">
-          ${chat.isAI ? '🤖' : (chat.isSelf ? '★' : (gr ? '👥' : (ch ? '📢' : initial)))}
+          ${chat.isAI ? '🤖' : (chat.isSelf ? selfAvatar : (gr ? '👥' : (ch ? '📢' : initial)))}
           ${chat.online && !gr && !ch ? '<div class="online-dot"></div>' : ''}
         </div>
         <div class="chat-info">
           <div class="chat-top">
-            <span class="chat-name">${pinIcon}${escapeHtml(chat.name)}${muteIcon}</span>
+            <span class="chat-name">${pinIcon}${escapeHtml(chat.name)}${chat.isSelf && selfUsername ? ` <small class="self-username">${selfUsername}</small>` : ''}${muteIcon}</span>
             <span class="chat-time ${chat.unread && !chat.muted ? 'unread' : ''}">${chat.time}</span>
           </div>
           <div class="chat-bottom">
@@ -4662,7 +4663,9 @@
       const chat = chats.find(c => c.id === settingsTargetChatId);
       if (!chat) return;
 
-      if (isChannel(chat)) {
+      if (chat.isSelf) {
+        statusText.textContent = profile && profile.username ? (profile.username.startsWith('@') ? profile.username : '@' + profile.username) : 'Ваш личный чат';
+      } else if (isChannel(chat)) {
         chat.allowMemberWrite = document.getElementById('setChannelAllowWrite').checked;
         chat.allowComments = document.getElementById('setChannelAllowComments').checked;
       }
@@ -4738,7 +4741,10 @@
       const ch = isChannel(chat);
       const gr = isGroup(chat);
       const avatar = document.getElementById('infoAvatar');
-      avatar.textContent = gr ? '👥' : (ch ? '📢' : (chat.name || '?')[0].toUpperCase());
+      if (chat.isSelf && profile) {
+        if (profile.avatarType === 'image' && profile.avatarImage) avatar.innerHTML = '<img src="' + escapeHtml(profile.avatarImage) + '" alt="Ваш аватар" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">';
+        else avatar.textContent = profile.avatarEmoji || (profile.name || 'Я')[0] || 'Я';
+      } else avatar.textContent = gr ? '👥' : (ch ? '📢' : (chat.name || '?')[0].toUpperCase());
       avatar.className = 'avatar' + (gr ? ' group' : (ch ? ' channel' : ''));
       document.getElementById('infoName').textContent = chat.name;
 
@@ -6236,6 +6242,7 @@
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
   const dlg = document.createElement('dialog');
+  dlg.id = 'linksyMoreDialog';
   dlg.style.cssText = 'border:0;border-radius:16px;padding:14px;width:min(340px,92vw);max-height:80vh;overflow:auto;background:Canvas;color:CanvasText;color-scheme:light dark';
   dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   dlg.addEventListener('close', () => dlg.querySelectorAll('video').forEach(v => v.srcObject?.getTracks().forEach(t => t.stop())));
@@ -6247,7 +6254,8 @@
     if (tag === 'button') { n.type = 'button'; n.style.cssText = 'display:block;width:100%;padding:10px;margin:4px 0;border:1px solid #8884;border-radius:10px;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left'; }
     return n;
   }
-  function show(...nodes) { dlg.close(); dlg.replaceChildren(...nodes, el('button', 'Закрыть', () => dlg.close())); dlg.showModal(); }
+  function show(...nodes) { dlg.close(); dlg.classList.remove('more-mode'); dlg.replaceChildren(...nodes, el('button', 'Закрыть', () => dlg.close())); dlg.showModal(); }
+  function showMore(...nodes) { show(...nodes); dlg.classList.add('more-mode'); }
 
   function draw(chatId) {
     const c = el('canvas'); c.width = c.height = 600;
@@ -6351,9 +6359,14 @@
     if (!current()) return;
     const id = currentChatId;
     const item = (label, fn, sends) => el('button', label, () => { if (sends && !canSend()) return; dlg.close(); fn(); });
-    const old = icon => () => [...sendBtn.parentElement.querySelectorAll('.attach-btn')].find(b => b.textContent === icon).click();
-    show(
+    const old = icon => () => [...document.querySelectorAll('.input-box .attach-btn')].find(b => b.textContent.trim() === icon)?.click();
+    showMore(
+      item('📊 Создать опрос', () => window.openPollModal?.(), true),
+      item('🧠 Создать викторину', () => window.openQuizModal?.(), true),
+      item('🖼 Фото или видео', old('📎'), true),
+      item('⬇️ Подпись к медиа', old('⬇️')),
       item('🗣 Диктовка текста', dictate, true),
+      item('🎤 Записать голосовое', old('🎤'), true),
       item('📄 Отправить файл', old('📄')),
       item('🚫 Блокировка контакта', old('🚫')),
       item('🎨 Рисунок', () => draw(id), true),
@@ -7333,6 +7346,21 @@ html.lk-dark .input-row{background:#17212b;border-color:#263746}
 html.lk-dark .input-box{background:#202c38!important;border-color:#344657!important}
 html.lk-dark #messageInput{color:#f4f8fc}
 html.lk-dark .pinned-bar{background:#20364a}
+</style>
+
+<style id="linksy-telegram-composer-menu">
+.input-box .attach-btn{display:none!important}
+.input-box .attach-btn[title="Ещё возможности"]{display:flex!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important;border-radius:50%!important;font-size:16px!important;align-items:center;justify-content:center;background:#edf2f7!important;color:#527da3!important;border:0!important}
+.input-box .emoji-btn{width:30px!important;min-width:30px!important;flex:0 0 30px!important;height:30px!important;font-size:17px!important}
+#messageInput{padding-left:7px!important;padding-right:7px!important}
+.chat-item .self-username{display:inline-block;margin-left:5px;font-size:10px;font-weight:500;color:var(--text-secondary);vertical-align:1px}
+#linksyMoreDialog.more-mode{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;padding:24px 18px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:rgba(248,250,253,.98);color:#202b36;overflow-y:auto}
+#linksyMoreDialog.more-mode::backdrop{background:rgba(13,24,38,.62)}
+#linksyMoreDialog.more-mode > button{width:min(100%,520px)!important;min-height:48px!important;margin:0!important;padding:12px 16px!important;border:1px solid #dfe6ed!important;border-radius:14px!important;background:#fff!important;color:#253447!important;text-align:left!important;font-size:15px!important;box-shadow:0 2px 8px rgba(35,58,80,.05)}
+#linksyMoreDialog.more-mode > button:last-child{margin-top:12px!important;text-align:center!important;background:#527da3!important;color:#fff!important;border-color:#527da3!important}
+html.lk-dark #linksyMoreDialog.more-mode{background:rgba(22,31,42,.99);color:#edf4fa}
+html.lk-dark #linksyMoreDialog.more-mode > button{background:#263646!important;color:#edf4fa!important;border-color:#3a4b5c!important}
+@media(max-width:768px){.input-box .attach-btn[title="Ещё возможности"]{width:28px!important;min-width:28px!important;flex-basis:28px!important;height:28px!important}#linksyMoreDialog.more-mode{padding:18px 14px calc(18px + env(safe-area-inset-bottom))}#linksyMoreDialog.more-mode > button{min-height:46px!important;font-size:14px!important}}
 </style>
 
 </body>
